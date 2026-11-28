@@ -74,10 +74,10 @@ export default async function AcilisPage({ searchParams }: { searchParams: Promi
     });
   }
 
-  // Karşı hesap seçenekleri: kart alt hesapları (120.01.001 gibi üç parçalı) hariç, alt hesabı olmayan hesaplar.
+  // Açılışın borç-alacak farkı özkaynağa gider; liste yalnız 5'li hesaplar (stok/cari/banka hesabı seçilip karışmasın).
   const hesaplar = (hesapVeri ?? []) as Pick<Hesap, "kod" | "ad" | "ust_kod">[];
   const ustler = new Set(hesaplar.map((h) => h.ust_kod).filter(Boolean));
-  const karsiSecenekleri = hesaplar.filter((h) => !ustler.has(h.kod) && h.kod.split(".").length <= 2);
+  const karsiSecenekleri = hesaplar.filter((h) => !ustler.has(h.kod) && h.kod.startsWith("5"));
 
   const ayarli = Boolean(ayar?.tarih && ayar?.karsi_hesap);
   // Açılış bakiyesini ve tarih + karşı hesap ayarını yönetici ve ön muhasebe girer (migration 20261111180000 ve 20261111200000).
@@ -106,8 +106,8 @@ export default async function AcilisPage({ searchParams }: { searchParams: Promi
           </p>
         ) : (
           <p style={{ margin: "0 0 10px" }}>
-            <b>Açılış kaydedilmeden önce muhasebeciden iki bilgi alınmalı:</b> açılış tarihi ve açılış kaydının karşı hesabı.
-            {yazabilir ? " Gelince aşağıya girin." : " Açılış ayarını Başkan, Operasyon yöneticisi ya da ön muhasebe girer."} Tablolar şimdiden doldurulabilir ama
+            <b>Açılış kaydedilmeden önce iki ayar girilmeli:</b> açılış tarihi (programa geçiş / sayım günü) ve karşı hesap (genelde 500 Sermaye).
+            {yazabilir ? " Aşağıdan girin." : " Açılış ayarını Başkan, Operasyon yöneticisi ya da ön muhasebe girer."} Tablolar şimdiden doldurulabilir ama
             kaydedilemez.
           </p>
         )}

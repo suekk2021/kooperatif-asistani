@@ -21,6 +21,7 @@ export async function acilisAyariKaydet(formData: FormData): Promise<FormSonucu>
   const tarih = metin(formData, "tarih");
   const karsiHesap = metin(formData, "karsi_hesap");
   if (!tarih || !karsiHesap) return { hata: "Açılış tarihi ve karşı hesap birlikte girilmeli." };
+  if (!karsiHesap.startsWith("5")) return { hata: "Karşı hesap bir özkaynak hesabı (5 ile başlayan, ör. 500 Sermaye) olmalı." };
 
   const supabase = await createClient();
   const { error } = await supabase.from("acilis_ayarlari").update({ tarih, karsi_hesap: karsiHesap }).eq("id", true);

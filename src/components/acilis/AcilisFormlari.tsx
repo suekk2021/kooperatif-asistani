@@ -29,8 +29,8 @@ export function AcilisAyarFormu({
         <input id="tarih" name="tarih" type="date" defaultValue={tarih ?? ""} required />
       </div>
       <div className="alan" style={{ flex: "2 1 260px" }}>
-        <label htmlFor="karsi_hesap">Karşı hesap (muhasebecinin söylediği)</label>
-        <select id="karsi_hesap" name="karsi_hesap" defaultValue={karsiHesap ?? ""} required>
+        <label htmlFor="karsi_hesap">Karşı hesap (açılış farkının gideceği özkaynak hesabı)</label>
+        <select id="karsi_hesap" name="karsi_hesap" defaultValue={karsiHesap ?? (hesaplar.some((h) => h.kod === "500") ? "500" : "")} required>
           <option value="" disabled>
             Seçin
           </option>
