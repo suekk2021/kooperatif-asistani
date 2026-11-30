@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { YeniPartiFormu } from "@/components/uretim/UretimFormlari";
+import { HizliUretimFormu, YeniPartiFormu } from "@/components/uretim/UretimFormlari";
 import { sayi, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { maliyetGorurMu } from "@/lib/roller";
@@ -9,7 +9,7 @@ import type { StokKarti, UretimPartisi } from "@/types/database";
 
 export default async function UretimPage() {
   const supabase = await createClient();
-  const [{ data: partiVeri }, { data: urunVeri }, rol] = await Promise.all([
+  const [{ data: partiVeri }, { data: urunVeri }, { data: receteVeri }, rol] = await Promise.all([
     supabase.from("uretim_partileri").select("*").order("parti_no", { ascending: false }).limit(100),
     supabase
       .from("stok_kartlari")
@@ -18,8 +18,16 @@ export default async function UretimPage() {
       .eq("aktif", true)
       .is("birlestirildigi_kart", null)
       .order("ad"),
+    supabase.from("receteler").select("urun_karti_id, recete_kalemleri(id)"),
     mevcutRol(),
   ]);
+  const receteliler = ((receteVeri ?? []) as { urun_karti_id: string; recete_kalemleri: { id: number }[] }[])
+    .filter((r) => r.recete_kalemleri.length > 0)
+    .map((r) => r.urun_karti_id);
+  // SKT için varsayılan: 6 ay sonrası (donuk ürün); parti ekranıyla aynı.
+  const skt = new Date();
+  skt.setMonth(skt.getMonth() + 6);
+  const varsayilanSkt = skt.toISOString().slice(0, 10);
   const partiler = (partiVeri ?? []) as UretimPartisi[];
   const urunler = (urunVeri ?? []) as Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "satis_fiyati">[];
   const urun = new Map(urunler.map((u) => [u.id, u]));
@@ -33,7 +41,7 @@ export default async function UretimPage() {
       <div className="sayfa-bas">
         <div>
           <h1>Üretim</h1>
-          <p>Parti kaydı tesiste telefondan girilir: başlat → malzemeleri tart → bitir</p>
+          <p>Üretilen miktarı girin, malzemeler reçeteye göre düşsün; ya da parti başlatıp malzemeleri tartarak girin</p>
         </div>
         <div className="ust-araclar">
           {maliyetGorur && (
@@ -49,7 +57,15 @@ export default async function UretimPage() {
 
       {yazabilir &&
         (urunler.length ? (
-          <YeniPartiFormu urunler={urunler} />
+          <>
+            <HizliUretimFormu urunler={urunler} receteliler={receteliler} varsayilanSkt={varsayilanSkt} />
+            <details style={{ marginBottom: 16 }}>
+              <summary className="soluk" style={{ cursor: "pointer", marginBottom: 8 }}>
+                Malzemeleri tartarak girmek istiyorum (parti başlat)
+              </summary>
+              <YeniPartiFormu urunler={urunler} />
+            </details>
+          </>
         ) : (
           <div className="yapim" style={{ marginBottom: 16 }}>
             <h2>Önce ürün kartı açın</h2>

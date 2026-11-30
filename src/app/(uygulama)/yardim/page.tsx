@@ -171,7 +171,14 @@ const BOLUMLER: Bolum[] = [
     icerik: (
       <ol>
         <li>
-          Menüden <B>Üretim</B> → <b>Ne üretilecek?</b> seçin → <B>▶ Partiyi başlat</B>. <T yol="＋ → Üretim" />
+          <b>Kısa yol (tartım yok):</b> Menüden <B>Üretim</B> → <b>Üretim gir</b> kutusunda <b>Ne üretildi?</b> seçin,{" "}
+          <b>Üretilen</b> miktarı (varsa <b>Bozuk / atılan</b>) yazın → <B>✓ Üretimi kaydet</B>. Malzemeler reçetedeki orana
+          göre (üretilen + bozuk) Üretim deposundan düşer, ürün Mamül deposuna girer. Ürünün reçetesi yoksa listede “reçete
+          yok” yazar; önce <b>Reçeteler</b>den ekleyin. <T yol="＋ → Üretim" />
+        </li>
+        <li>
+          <b>Tartarak girmek isterseniz:</b> <b>Malzemeleri tartarak girmek istiyorum</b> → ürünü seçin →{" "}
+          <B>▶ Partiyi başlat</B>.
         </li>
         <li>
           Kullanılan her malzemeyi tartıp yazın: <b>Malzeme</b> + <b>Tartılan</b> → <B>+ Ekle</B>. Yanlış girdiyseniz satırdaki{" "}
@@ -179,7 +186,7 @@ const BOLUMLER: Bolum[] = [
         </li>
         <li>
           İş bitince: <b>Paketlenen</b> miktar, varsa <b>Bozuk / atılan</b> miktar ve nedeni, <b>Son kullanma tarihi</b> →{" "}
-          <B>■ Partiyi bitir</B>.
+          <B>■ Partiyi bitir</B>. Tartım girildiyse yalnız tartılanlar düşer; hiç girilmediyse reçeteden hesaplanır.
         </li>
         <li>
           Parti bitirilmeden ürün stoğa girmez. Gün sonunda açık parti bırakmayın. Malzemeler Üretim deposundan düşer, ürün

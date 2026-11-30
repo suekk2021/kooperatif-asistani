@@ -1,10 +1,11 @@
 "use client";
 
 import { kodGoster } from "@/lib/imece";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, useTransition } from "react";
 import type { FormSonucu } from "@/app/actions/cariler";
-import { girdiEkle, girdiSil, partiBaslat, partiTamamla } from "@/app/actions/uretim";
+import { girdiEkle, girdiSil, partiBaslat, partiTamamla, uretimKaydet } from "@/app/actions/uretim";
 import { FormMesaji } from "@/components/FormMesaji";
 import type { StokKarti } from "@/types/database";
 
@@ -43,6 +44,106 @@ export function YeniPartiFormu({ urunler }: { urunler: KartOzeti[] }) {
         </button>
       </div>
       <FormMesaji sonuc={sonuc.id ? {} : sonuc} />
+    </form>
+  );
+}
+
+export function HizliUretimFormu({
+  urunler,
+  receteliler,
+  varsayilanSkt,
+}: {
+  urunler: KartOzeti[];
+  receteliler: string[];
+  varsayilanSkt: string;
+}) {
+  const [urunId, setUrunId] = useState("");
+  const [bozuk, setBozuk] = useState("");
+  const [sonuc, action, bekliyor] = useActionState(async (_o: FormSonucu & { id?: string }, fd: FormData) => {
+    const s = await uretimKaydet(fd);
+    if (s.id) {
+      setUrunId("");
+      setBozuk("");
+    }
+    return s;
+  }, {});
+  const urun = urunler.find((u) => u.id === urunId);
+  const bozukVar = Number(bozuk.replace(",", ".")) > 0;
+
+  return (
+    <form action={action} className="kart" style={{ marginBottom: 16 }}>
+      <div className="kart-bas">
+        <h2>Üretim gir</h2>
+        <span className="soluk">malzemeler reçeteye göre düşer</span>
+      </div>
+      <div className="kart-ic" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="form-satir">
+          <div className="alan" style={{ flex: "2 1 240px" }}>
+            <label htmlFor="h_urun">Ne üretildi? *</label>
+            <select id="h_urun" name="urun_karti_id" required value={urunId} onChange={(e) => setUrunId(e.target.value)}>
+              <option value="" disabled>
+                Ürün seçin
+              </option>
+              {urunler.map((u) => (
+                <option key={u.id} value={u.id} disabled={!receteliler.includes(u.id)}>
+                  {u.ad}
+                  {receteliler.includes(u.id) ? "" : " (reçete yok)"}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="alan" style={{ flex: "1 1 140px" }}>
+            <label htmlFor="h_uretilen">Üretilen{urun ? ` (${urun.birim})` : ""} *</label>
+            <input id="h_uretilen" name="uretilen" inputMode="decimal" required placeholder="0" style={{ minHeight: 52, fontSize: 18 }} />
+          </div>
+          <div className="alan" style={{ flex: "1 1 140px" }}>
+            <label htmlFor="h_bozuk">Bozuk / atılan{urun ? ` (${urun.birim})` : ""}</label>
+            <input
+              id="h_bozuk"
+              name="bozuk"
+              inputMode="decimal"
+              placeholder="0"
+              value={bozuk}
+              onChange={(e) => setBozuk(e.target.value)}
+              style={{ minHeight: 52, fontSize: 18 }}
+            />
+          </div>
+        </div>
+        {bozukVar && (
+          <div className="alan">
+            <label htmlFor="h_bozuk_neden">Neden bozuldu?</label>
+            <select id="h_bozuk_neden" name="bozuk_neden" defaultValue={FIRE_NEDENLERI[0]} style={{ minHeight: 48 }}>
+              {FIRE_NEDENLERI.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="form-satir" style={{ alignItems: "flex-end" }}>
+          <div className="alan" style={{ flex: "1 1 160px" }}>
+            <label htmlFor="h_skt">Son kullanma tarihi</label>
+            <input id="h_skt" name="skt" type="date" defaultValue={varsayilanSkt} />
+          </div>
+          <div className="alan" style={{ flex: "1 1 160px" }}>
+            <label htmlFor="h_sorumlu">Sorumlu</label>
+            <input id="h_sorumlu" name="sorumlu" placeholder="Ayşe" />
+          </div>
+          <button type="submit" className="btn btn-ana dev" style={{ flex: "1 1 180px", width: "auto" }} disabled={bekliyor}>
+            {bekliyor ? "Kaydediliyor…" : "✓ Üretimi kaydet"}
+          </button>
+        </div>
+        <p className="soluk" style={{ margin: 0, fontSize: 13 }}>
+          Malzemeler reçetedeki orana göre (üretilen + bozuk) <b>Üretim deposundan</b> düşer, ürün <b>Mamül deposuna</b> girer.
+          Malzemeleri tartarak girmek isterseniz aşağıdan parti başlatın.
+        </p>
+        {sonuc.id ? (
+          <p className="mesaj tamam">
+            ✓ {sonuc.basarili} <Link href={`/uretim/${sonuc.id}`}>Kaydı gör ›</Link>
+          </p>
+        ) : (
+          <FormMesaji sonuc={sonuc} />
+        )}
+      </div>
     </form>
   );
 }
@@ -157,6 +258,9 @@ export function PartiBitirFormu({ partiId, birim, varsayilanSkt }: { partiId: st
           <input id="lot_no" name="lot_no" placeholder="Boş bırakılırsa otomatik" />
         </div>
       </div>
+      <p className="soluk" style={{ margin: 0, fontSize: 13 }}>
+        Hiç malzeme tartılmadıysa malzemeler reçeteye göre düşülür; tartım girildiyse yalnız tartılanlar düşer.
+      </p>
       <button type="submit" className="btn btn-ana dev" disabled={bekliyor}>
         {bekliyor ? "Kapatılıyor…" : "■ Partiyi bitir"}
       </button>

@@ -30,7 +30,7 @@ export const ANA_GRUPLAR: { kod: "150" | "151" | "152" | "153"; ad: string; turl
   { kod: "153", ad: "Ticari mallar", turler: ["ticari_mal"] },
 ];
 
-export const STOK_BIRIMLERI: StokBirimi[] = ["kg", "g", "lt", "adet", "paket", "koli"];
+export const STOK_BIRIMLERI: StokBirimi[] = ["kg", "g", "lt", "m", "adet", "paket", "koli"];
 
 export const CARI_TURU_ADI: Record<CariTuru, { tekil: string; cogul: string }> = {
   musteri: { tekil: "Müşteri", cogul: "Müşteriler" },

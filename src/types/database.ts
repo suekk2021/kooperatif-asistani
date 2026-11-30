@@ -98,7 +98,7 @@ export type BirimDonusumu = {
 };
 
 export type StokTuru = "hammadde" | "ambalaj" | "yari_mamul" | "mamul" | "ticari_mal" | "yardimci";
-export type StokBirimi = "kg" | "g" | "lt" | "adet" | "paket" | "koli";
+export type StokBirimi = "kg" | "g" | "lt" | "m" | "adet" | "paket" | "koli";
 
 export type StokGrubu = {
   id: string;
@@ -372,6 +372,7 @@ export type PartiGirdisi = {
   birim_maliyet: number | null;
   maliyet: number | null;
   maliyet_tahmini: boolean;
+  receteden: boolean;
   created_at: string;
 };
 

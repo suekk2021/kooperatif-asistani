@@ -132,7 +132,7 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
       <div className="izgara g-panel">
         <div className="kart">
           <div className="kart-bas">
-            <h2>Tartılan malzemeler</h2>
+            <h2>{!acik && girdiler.length > 0 && girdiler.every((g) => g.receteden) ? "Reçeteye göre düşülen malzemeler" : "Tartılan malzemeler"}</h2>
             {recete ? (
               <Link href="/uretim/receteler">Reçete: {sayi(recete.cikti_miktari)} {urun.birim} için</Link>
             ) : (
@@ -145,7 +145,9 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
             </div>
           )}
           {girdiler.length === 0 ? (
-            <p className="bos">Henüz malzeme girilmedi. Her tartımı ayrı ayrı ekleyebilirsiniz.</p>
+            <p className="bos">
+              Henüz malzeme girilmedi. Her tartımı ayrı ayrı ekleyebilirsiniz; hiç girmezseniz parti bitince malzemeler reçeteye göre düşülür.
+            </p>
           ) : acik ? (
             <div className="tablo-kutu">
               <table className="kart-tablo">

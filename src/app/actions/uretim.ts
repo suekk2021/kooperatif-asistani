@@ -25,6 +25,30 @@ export async function partiBaslat(formData: FormData): Promise<FormSonucu & { id
   return { basarili: "Parti başladı.", id: data as string };
 }
 
+export async function uretimKaydet(formData: FormData): Promise<FormSonucu & { id?: string }> {
+  const urun = metin(formData, "urun_karti_id");
+  const uretilen = ondalik(formData, "uretilen");
+  const bozuk = ondalik(formData, "bozuk") ?? 0;
+  if (!urun) return { hata: "Ürün seçilmedi." };
+  if (!uretilen || uretilen <= 0) return { hata: "Üretilen miktarı girin." };
+  if (bozuk < 0) return { hata: "Bozuk miktar eksi olamaz." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("uretim_kaydet", {
+    p: {
+      urun_karti_id: urun,
+      sorumlu: metin(formData, "sorumlu"),
+      uretilen,
+      bozuk,
+      bozuk_neden: bozuk > 0 ? metin(formData, "bozuk_neden") : null,
+      skt: metin(formData, "skt"),
+      lot_no: metin(formData, "lot_no"),
+    },
+  });
+  if (error) return { hata: hataMesaji(error, "") };
+  yenile(data as string);
+  return { basarili: "Üretim kaydedildi: malzemeler reçeteye göre düşüldü, ürün stoğa girdi.", id: data as string };
+}
+
 export async function girdiEkle(partiId: string, formData: FormData): Promise<FormSonucu> {
   const kart = metin(formData, "stok_karti_id");
   const miktar = ondalik(formData, "miktar");
