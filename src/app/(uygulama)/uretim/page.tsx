@@ -8,10 +8,12 @@ import { bugunIstanbul } from "@/lib/tarih";
 import { partiSuresiDk, saatTR, sureYazisi, uretimFiresi, yuzde } from "@/lib/uretim";
 import type { StokKarti, UretimPartisi } from "@/types/database";
 
-export default async function UretimPage() {
+export default async function UretimPage({ searchParams }: { searchParams: Promise<{ arsiv?: string }> }) {
+  const arsiv = (await searchParams).arsiv === "1";
   const supabase = await createClient();
-  const [{ data: partiVeri }, { data: urunVeri }, { data: receteVeri }, rol] = await Promise.all([
-    supabase.from("uretim_partileri").select("*").order("parti_no", { ascending: false }).limit(100),
+  const partiSorgu = supabase.from("uretim_partileri").select("*").order("parti_no", { ascending: false }).limit(100);
+  const [{ data: partiVeri }, { data: urunVeri }, { data: receteVeri }, rol, { count: iptalSayisi }] = await Promise.all([
+    arsiv ? partiSorgu.eq("durum", "iptal") : partiSorgu.neq("durum", "iptal"),
     supabase
       .from("stok_kartlari")
       .select("id, ad, kod, birim, satis_fiyati, raf_omru_gun")
@@ -21,6 +23,7 @@ export default async function UretimPage() {
       .order("ad"),
     supabase.from("receteler").select("urun_karti_id, recete_kalemleri(id)"),
     mevcutRol(),
+    supabase.from("uretim_partileri").select("id", { count: "exact", head: true }).eq("durum", "iptal"),
   ]);
   const receteliler = ((receteVeri ?? []) as { urun_karti_id: string; recete_kalemleri: { id: number }[] }[])
     .filter((r) => r.recete_kalemleri.length > 0)
@@ -52,7 +55,7 @@ export default async function UretimPage() {
         </div>
       </div>
 
-      {yazabilir &&
+      {yazabilir && !arsiv &&
         (urunler.length ? (
           <>
             <HizliUretimFormu urunler={urunler} receteliler={receteliler} bugun={bugunIstanbul()} />
@@ -72,7 +75,7 @@ export default async function UretimPage() {
           </div>
         ))}
 
-      {acik.length > 0 && (
+      {!arsiv && acik.length > 0 && (
         <div className="izgara g3" style={{ marginBottom: 16 }}>
           {acik.map((p) => (
             <Link key={p.id} href={`/uretim/${p.id}`} className="kart kart-ic" style={{ textDecoration: "none", color: "inherit" }}>
@@ -95,11 +98,18 @@ export default async function UretimPage() {
 
       <div className="kart">
         <div className="kart-bas">
-          <h2>Partiler</h2>
-          <span className="soluk">{biten.length} parti</span>
+          <h2>{arsiv ? "İptal edilen partiler (arşiv)" : "Partiler"}</h2>
+          <span className="soluk" style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            {biten.length} parti
+            {arsiv ? (
+              <Link href="/uretim">← Partilere dön</Link>
+            ) : (
+              (iptalSayisi ?? 0) > 0 && <Link href="/uretim?arsiv=1">İptal edilenler ({iptalSayisi})</Link>
+            )}
+          </span>
         </div>
         {biten.length === 0 ? (
-          <p className="bos">Henüz biten parti yok.</p>
+          <p className="bos">{arsiv ? "İptal edilen parti yok." : "Henüz biten parti yok."}</p>
         ) : (
           <div className="tablo-kutu">
             <table className="kart-tablo liste-tablo">

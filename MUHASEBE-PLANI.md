@@ -2,13 +2,18 @@
 
 > **⛔ KURAL (13 Kas 2026, kullanıcı): ÇALIŞANLAR ŞU AN VERİ GİRİYOR — KULLANICIYA SORMADAN HİÇBİR VERİ SİLİNMEZ.** Test dönemi (30 Kas) sonundaki temizlik de dahil: önce silinecek kayıtları listele, açık onay al. Canlı veritabanında `begin…rollback` yazma testi de yapılmaz (sayaçlar geri gelmez, numara atlar); yalnız okuma sorgusu. Ayrıntı: hafıza `feedback_imece-veri-silme-yasagi`.
 
-> **GÜNCELLEME (1 Aralık 2026) — EN GÜNCEL: ÜRETİM TARİHİ + RAF ÖMRÜ → OTOMATİK SKT — KOD HAZIR, CANLIYA ALINMADI (onay bekliyor)**
+> **GÜNCELLEME (1 Aralık 2026, akşam) — EN GÜNCEL: İPTAL EDİLEN PARTİLER ARŞİVE — CANLIDA (kullanıcı onayı, main'e push)**
+> - **Fatih Bey isteği:** iptal edilen üretimler listeden kalksın, gerekirse arşivden bakılsın.
+> - **Yapılan:** yalnız `uretim/page.tsx`. Ana "Partiler" listesi `durum != 'iptal'`; başlıkta "İptal edilenler (n)" bağlantısı → `/uretim?arsiv=1` yalnız iptaller (form ve açık partiler gizli). Veri değişmedi, migration yok. Ana liste ve arşiv ayrı ayrı 100'er.
+> - **Test:** tsc + eslint temiz. **Tarayıcıda DENENMEDİ.**
+>
+> **BİR ÖNCEKİ — GÜNCELLEME (1 Aralık 2026): ÜRETİM TARİHİ + RAF ÖMRÜ → OTOMATİK SKT — CANLIDA (kullanıcı onayı; db push uygulandı, 9ca9ece main, Vercel success; girişsiz /uretim → /giris)**
 > - **Fatih Bey (1 Ara, WhatsApp):** "Üretim ekranı çok güzel pratik olmuş." İstek: SKT'nin yanına üretim tarihi; stok kartında raf ömrü; üretim tarihi girilince SKT hesaplansın ama değiştirilebilsin.
 > - **Migration `20261201100000_raf_omru.sql`:** yalnız `stok_kartlari.raf_omru_gun` (gün, 1-3650, boş olabilir). Üretim tarihi için yeni sütun YOK: `uretim_partileri.tarih` zaten vardı, `uretim_kaydet → parti_baslat` `p->>'tarih'`i zaten alıyordu; ekran göndermiyordu. Fonksiyonlara dokunulmadı. Mevcut veriye dokunmaz.
 > - **Ekranlar:** "Üretim gir" formunda **Üretim tarihi** (bugün gelir, ileri tarih yok) + SKT = üretim tarihi + raf ömrü (ürün/tarih değişince yeniden hesaplanır; elle değiştirilince dokunulmaz, "yeniden hesapla" bağlantısı). Stok kartında (yalnız mamul/yarı mamul) "Raf ömrü (gün)" — yeni kart + düzenleme. Tartımlı parti bitirme formunda SKT önerisi de parti tarihi + raf ömrü. Kılavuz'a madde.
 > - **Benim seçtiklerim (Fatih Bey'e sorulmadı):** raf ömrü **gün** cinsinden (6 ay = 180); kartta raf ömrü yoksa eski davranış: 6 ay; üretim tarihi ileri olamaz, SKT üretim tarihinden önce olamaz (sunucu kontrolü); **üretim tarihi aynı zamanda stok hareketi, muhasebe fişi ve otomatik lot no tarihi** (geçmişe girilen üretim o güne düşer; kapalı döneme düşerse veritabanı reddeder).
 > - **Test:** PGlite 11/11 (50 migration; raf ömrü sınırları; 28 Kas tarihli üretim → parti, stok hareketleri, fiş, lot 261128-x hepsi 28 Kas; SKT kaydı; tarih yoksa bugün). tsc + eslint + `next build` temiz. **Tarayıcıda DENENMEDİ.**
-> - **Bekleyen:** kullanıcı onayı → `supabase db push` → main'e push. Sonra ekran denemesi. Fatih Bey'e: mamullerin kartına raf ömrü girilmeli.
+> - **Bekleyen:** ekran denemesi (tarayıcıda denenmedi). Fatih Bey'e kısa kullanım notu yazıldı (1 Ara); mamul kartlarına raf ömrü girilmeli.
 >
 > **BİR ÖNCEKİ — GÜNCELLEME (30 Kasım 2026): METRE BİRİMİ + REÇETEDEN OTOMATİK ÜRETİM — CANLIDA (kullanıcı onayı; db push uygulandı, 0e9a577 main, Vercel success; girişsiz sayfa /giris'e yönleniyor, uretim_kaydet anon 401)**
 > - **Fatih Bey (30 Kas, WhatsApp):** (1) ölçü birimi metre; (2) üretimde yalnız son ürün miktarı girilsin, malzemeler reçetedeki orana göre Üretim deposundan otomatik düşsün, ürün Mamül deposuna girsin; (3) tartım yazılırsa girilenler geçerli, yazılmazsa otomatik.
