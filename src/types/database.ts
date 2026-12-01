@@ -122,6 +122,7 @@ export type StokKarti = {
   kdv_orani: number;
   min_stok: number | null;
   satis_fiyati: number | null;
+  raf_omru_gun: number | null;
   notlar: string | null;
   aktif: boolean;
   birlestirildigi_kart: string | null;

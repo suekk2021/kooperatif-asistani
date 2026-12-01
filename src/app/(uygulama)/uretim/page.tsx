@@ -4,6 +4,7 @@ import { sayi, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { maliyetGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
+import { bugunIstanbul } from "@/lib/tarih";
 import { partiSuresiDk, saatTR, sureYazisi, uretimFiresi, yuzde } from "@/lib/uretim";
 import type { StokKarti, UretimPartisi } from "@/types/database";
 
@@ -13,7 +14,7 @@ export default async function UretimPage() {
     supabase.from("uretim_partileri").select("*").order("parti_no", { ascending: false }).limit(100),
     supabase
       .from("stok_kartlari")
-      .select("id, ad, kod, birim, satis_fiyati")
+      .select("id, ad, kod, birim, satis_fiyati, raf_omru_gun")
       .in("tur", ["mamul", "yari_mamul"])
       .eq("aktif", true)
       .is("birlestirildigi_kart", null)
@@ -24,12 +25,8 @@ export default async function UretimPage() {
   const receteliler = ((receteVeri ?? []) as { urun_karti_id: string; recete_kalemleri: { id: number }[] }[])
     .filter((r) => r.recete_kalemleri.length > 0)
     .map((r) => r.urun_karti_id);
-  // SKT için varsayılan: 6 ay sonrası (donuk ürün); parti ekranıyla aynı.
-  const skt = new Date();
-  skt.setMonth(skt.getMonth() + 6);
-  const varsayilanSkt = skt.toISOString().slice(0, 10);
   const partiler = (partiVeri ?? []) as UretimPartisi[];
-  const urunler = (urunVeri ?? []) as Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "satis_fiyati">[];
+  const urunler = (urunVeri ?? []) as Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "satis_fiyati" | "raf_omru_gun">[];
   const urun = new Map(urunler.map((u) => [u.id, u]));
   const acik = partiler.filter((p) => p.durum === "acik");
   const biten = partiler.filter((p) => p.durum !== "acik");
@@ -58,7 +55,7 @@ export default async function UretimPage() {
       {yazabilir &&
         (urunler.length ? (
           <>
-            <HizliUretimFormu urunler={urunler} receteliler={receteliler} varsayilanSkt={varsayilanSkt} />
+            <HizliUretimFormu urunler={urunler} receteliler={receteliler} bugun={bugunIstanbul()} />
             <details style={{ marginBottom: 16 }}>
               <summary className="soluk" style={{ cursor: "pointer", marginBottom: 8 }}>
                 Malzemeleri tartarak girmek istiyorum (parti başlat)

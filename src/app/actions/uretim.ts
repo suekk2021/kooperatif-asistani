@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hataMesaji, metin, ondalik } from "@/lib/imece";
+import { bugunIstanbul } from "@/lib/tarih";
 import type { FormSonucu } from "./cariler";
 
 function yenile(partiId?: string) {
@@ -32,15 +33,21 @@ export async function uretimKaydet(formData: FormData): Promise<FormSonucu & { i
   if (!urun) return { hata: "Ürün seçilmedi." };
   if (!uretilen || uretilen <= 0) return { hata: "Üretilen miktarı girin." };
   if (bozuk < 0) return { hata: "Bozuk miktar eksi olamaz." };
+  const tarih = metin(formData, "tarih");
+  const skt = metin(formData, "skt");
+  if (!tarih || !/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return { hata: "Üretim tarihini girin." };
+  if (tarih > bugunIstanbul()) return { hata: "Üretim tarihi ileri bir gün olamaz." };
+  if (skt && skt < tarih) return { hata: "Son kullanma tarihi üretim tarihinden önce olamaz." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("uretim_kaydet", {
     p: {
       urun_karti_id: urun,
+      tarih,
       sorumlu: metin(formData, "sorumlu"),
       uretilen,
       bozuk,
       bozuk_neden: bozuk > 0 ? metin(formData, "bozuk_neden") : null,
-      skt: metin(formData, "skt"),
+      skt,
       lot_no: metin(formData, "lot_no"),
     },
   });

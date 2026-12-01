@@ -177,6 +177,12 @@ const BOLUMLER: Bolum[] = [
           yok” yazar; önce <b>Reçeteler</b>den ekleyin. <T yol="＋ → Üretim" />
         </li>
         <li>
+          <b>Üretim tarihi ve SKT:</b> <b>Üretim tarihi</b> bugün gelir; dün üretilen bir şeyi bugün giriyorsanız değiştirin
+          (ileri tarih olmaz; stok ve muhasebe kaydı bu tarihle düşer). <b>Son kullanma tarihi</b> üretim tarihine ürün
+          kartındaki <b>Raf ömrü (gün)</b> eklenerek kendiliğinden yazılır; isterseniz elle değiştirin. Kartta raf ömrü
+          yoksa 6 ay varsayılır: <B>Stok</B> → ürün kartı → <b>Raf ömrü (gün)</b> alanını doldurun (ör. 180).
+        </li>
+        <li>
           <b>Tartarak girmek isterseniz:</b> <b>Malzemeleri tartarak girmek istiyorum</b> → ürünü seçin →{" "}
           <B>▶ Partiyi başlat</B>.
         </li>

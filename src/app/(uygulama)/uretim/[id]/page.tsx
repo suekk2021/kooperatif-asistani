@@ -10,7 +10,7 @@ import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { karPayi } from "@/lib/maliyet";
 import { maliyetGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
-import { partiSuresiDk, saatTR, sureYazisi, uretimFiresi, yuzde } from "@/lib/uretim";
+import { partiSuresiDk, saatTR, sktHesapla, sureYazisi, uretimFiresi, yuzde } from "@/lib/uretim";
 import type { PartiGirdisi, Recete, ReceteKalemi, StokKarti, UretimPartisi, YevmiyeSatiri } from "@/types/database";
 
 type Kart = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "satis_fiyati">;
@@ -24,13 +24,13 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
 
   const [{ data: girdiVeri }, { data: kartVeri }, { data: receteVeri }, { data: hesapVeri }, rol] = await Promise.all([
     supabase.from("parti_girdileri").select("*").eq("parti_id", id).order("id"),
-    supabase.from("stok_kartlari").select("id, ad, kod, birim, satis_fiyati, tur, aktif, birlestirildigi_kart"),
+    supabase.from("stok_kartlari").select("id, ad, kod, birim, satis_fiyati, raf_omru_gun, tur, aktif, birlestirildigi_kart"),
     supabase.from("receteler").select("*, recete_kalemleri(*)").eq("urun_karti_id", p.urun_karti_id).maybeSingle(),
     supabase.from("hesap_plani").select("kod, ad"),
     mevcutRol(),
   ]);
   const girdiler = (girdiVeri ?? []) as PartiGirdisi[];
-  const kartlar = (kartVeri ?? []) as (Kart & { tur: string; aktif: boolean; birlestirildigi_kart: string | null })[];
+  const kartlar = (kartVeri ?? []) as (Kart & { raf_omru_gun: number | null; tur: string; aktif: boolean; birlestirildigi_kart: string | null })[];
   const kart = new Map(kartlar.map((k) => [k.id, k]));
   const urun = kart.get(p.urun_karti_id)!;
   const recete = receteVeri as (Recete & { recete_kalemleri: ReceteKalemi[] }) | null;
@@ -63,10 +63,8 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
   const karsilastirmaIdleri = [...new Set([...toplamGirdi.keys(), ...receteMiktari.keys()])];
   const olcek = recete && toplamCikti > 0 ? toplamCikti / Number(recete.cikti_miktari) : null;
 
-  // Yeni partide SKT için varsayılan: 6 ay sonrası (donuk ürün). Kullanıcı değiştirebilir.
-  const sktTarih = new Date(`${p.tarih}T12:00:00`);
-  sktTarih.setMonth(sktTarih.getMonth() + 6);
-  const varsayilanSkt = sktTarih.toISOString().slice(0, 10);
+  // SKT önerisi: parti tarihi + kartın raf ömrü (yoksa 6 ay). Kullanıcı değiştirebilir.
+  const varsayilanSkt = sktHesapla(p.tarih, urun.raf_omru_gun);
 
   return (
     <>

@@ -6,6 +6,16 @@ import { STOK_BIRIMLERI, hataMesaji, kodGoster, metin, ondalik } from "@/lib/ime
 import type { StokBirimi } from "@/types/database";
 import type { FormSonucu } from "./cariler";
 
+// Boş = raf ömrü yok. Tam gün, 1-3650 (veritabanı da aynı sınırı uygular).
+function rafOmru(formData: FormData): { gun: number | null } | { hata: string } {
+  const ham = metin(formData, "raf_omru_gun");
+  if (!ham) return { gun: null };
+  if (!/^[0-9]{1,4}$/.test(ham) || Number(ham) < 1 || Number(ham) > 3650) {
+    return { hata: "Raf ömrü gün olarak tam sayı olmalı (1 ile 3650 arası), örn. 180." };
+  }
+  return { gun: Number(ham) };
+}
+
 export async function stokKartiEkle(formData: FormData): Promise<FormSonucu> {
   const grupId = metin(formData, "grup_id");
   const ad = metin(formData, "ad");
@@ -20,6 +30,8 @@ export async function stokKartiEkle(formData: FormData): Promise<FormSonucu> {
 
   const kdv = ondalik(formData, "kdv_orani");
   const minStok = ondalik(formData, "min_stok");
+  const raf = rafOmru(formData);
+  if ("hata" in raf) return raf;
 
   const supabase = await createClient();
   const { data: grup } = await supabase.from("stok_gruplari").select("*").eq("id", grupId).maybeSingle();
@@ -44,6 +56,7 @@ export async function stokKartiEkle(formData: FormData): Promise<FormSonucu> {
       kdv_orani: kdv ?? 1,
       min_stok: minStok !== null && minStok >= 0 ? minStok : null,
       satis_fiyati: ondalik(formData, "satis_fiyati"),
+      raf_omru_gun: raf.gun,
       notlar: metin(formData, "notlar"),
     })
     .select("kod")
@@ -67,6 +80,8 @@ export async function stokKartiGuncelle(id: string, formData: FormData): Promise
   if (!birim || !STOK_BIRIMLERI.includes(birim)) return { hata: "Birim seçilmedi." };
   const aktif = formData.get("aktif") === "on";
   const minStok = ondalik(formData, "min_stok");
+  const raf = rafOmru(formData);
+  if ("hata" in raf) return raf;
 
   const supabase = await createClient();
   const [{ data: kart }, { data: durum }, { count: hareketSayisi }] = await Promise.all([
@@ -90,6 +105,7 @@ export async function stokKartiGuncelle(id: string, formData: FormData): Promise
       kdv_orani: ondalik(formData, "kdv_orani") ?? 1,
       min_stok: minStok !== null && minStok >= 0 ? minStok : null,
       satis_fiyati: ondalik(formData, "satis_fiyati"),
+      raf_omru_gun: raf.gun,
       notlar: metin(formData, "notlar"),
       aktif,
     })

@@ -112,6 +112,13 @@ function KartAlanlari({
         <label htmlFor="satis_fiyati">Liste satış fiyatı (KDV hariç, ürünse)</label>
         <input id="satis_fiyati" name="satis_fiyati" inputMode="decimal" placeholder="0,00" defaultValue={girdi.satis_fiyati ?? ""} />
       </div>
+      {(grup?.tur === "mamul" || grup?.tur === "yari_mamul") && (
+        <div className="alan" style={{ flexBasis: 160, flexGrow: 0 }}>
+          <label htmlFor="raf_omru_gun">Raf ömrü (gün)</label>
+          <input id="raf_omru_gun" name="raf_omru_gun" inputMode="numeric" placeholder="Örn. 180" defaultValue={girdi.raf_omru_gun ?? ""} />
+          <small className="soluk">Üretimde SKT bundan hesaplanır.</small>
+        </div>
+      )}
     </div>
       <div style={{ marginTop: 16 }}>
         <button type="submit" className="btn btn-ana" disabled={bekliyor || kodBicimiYanlis}>

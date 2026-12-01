@@ -149,6 +149,13 @@ export function StokKartiDuzenleFormu({
           <label htmlFor="satis_fiyati">Liste satış fiyatı (KDV hariç)</label>
           <input id="satis_fiyati" name="satis_fiyati" defaultValue={sayiGirdi(kart.satis_fiyati)} inputMode="decimal" />
         </div>
+        {(kart.tur === "mamul" || kart.tur === "yari_mamul") && (
+          <div className="alan" style={{ flexBasis: 160, flexGrow: 0 }}>
+            <label htmlFor="raf_omru_gun">Raf ömrü (gün)</label>
+            <input id="raf_omru_gun" name="raf_omru_gun" defaultValue={kart.raf_omru_gun ?? ""} inputMode="numeric" placeholder="Örn. 180" />
+            <small className="soluk">Üretimde SKT bundan hesaplanır.</small>
+          </div>
+        )}
       </div>
       <div className="alan">
         <label htmlFor="notlar">Not</label>

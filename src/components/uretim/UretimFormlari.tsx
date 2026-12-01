@@ -7,6 +7,7 @@ import { useActionState, useRef, useState, useTransition } from "react";
 import type { FormSonucu } from "@/app/actions/cariler";
 import { girdiEkle, girdiSil, partiBaslat, partiTamamla, uretimKaydet } from "@/app/actions/uretim";
 import { FormMesaji } from "@/components/FormMesaji";
+import { sktHesapla } from "@/lib/uretim";
 import type { StokKarti } from "@/types/database";
 
 type KartOzeti = Pick<StokKarti, "id" | "ad" | "kod" | "birim">;
@@ -51,23 +52,29 @@ export function YeniPartiFormu({ urunler }: { urunler: KartOzeti[] }) {
 export function HizliUretimFormu({
   urunler,
   receteliler,
-  varsayilanSkt,
+  bugun,
 }: {
-  urunler: KartOzeti[];
+  urunler: (KartOzeti & Pick<StokKarti, "raf_omru_gun">)[];
   receteliler: string[];
-  varsayilanSkt: string;
+  bugun: string;
 }) {
   const [urunId, setUrunId] = useState("");
   const [bozuk, setBozuk] = useState("");
+  const [tarih, setTarih] = useState(bugun);
+  // SKT elle değiştirilmediyse ürün veya üretim tarihi değişince yeniden hesaplanır; değiştirildiyse dokunulmaz.
+  const [elleSkt, setElleSkt] = useState<string | null>(null);
   const [sonuc, action, bekliyor] = useActionState(async (_o: FormSonucu & { id?: string }, fd: FormData) => {
     const s = await uretimKaydet(fd);
     if (s.id) {
       setUrunId("");
       setBozuk("");
+      setElleSkt(null);
     }
     return s;
   }, {});
   const urun = urunler.find((u) => u.id === urunId);
+  const hesaplananSkt = sktHesapla(tarih, urun?.raf_omru_gun);
+  const skt = elleSkt ?? hesaplananSkt;
   const bozukVar = Number(bozuk.replace(",", ".")) > 0;
 
   return (
@@ -121,8 +128,32 @@ export function HizliUretimFormu({
         )}
         <div className="form-satir" style={{ alignItems: "flex-end" }}>
           <div className="alan" style={{ flex: "1 1 160px" }}>
+            <label htmlFor="h_tarih">Üretim tarihi *</label>
+            <input id="h_tarih" name="tarih" type="date" required value={tarih} max={bugun} onChange={(e) => setTarih(e.target.value)} />
+          </div>
+          <div className="alan" style={{ flex: "1 1 160px" }}>
             <label htmlFor="h_skt">Son kullanma tarihi</label>
-            <input id="h_skt" name="skt" type="date" defaultValue={varsayilanSkt} />
+            <input id="h_skt" name="skt" type="date" value={skt} min={tarih} onChange={(e) => setElleSkt(e.target.value)} />
+            <small className="soluk">
+              {elleSkt !== null && elleSkt !== hesaplananSkt ? (
+                <>
+                  elle değiştirildi ·{" "}
+                  <button
+                    type="button"
+                    onClick={() => setElleSkt(null)}
+                    style={{ background: "none", border: 0, padding: 0, color: "var(--mavi, #2563eb)", textDecoration: "underline", cursor: "pointer", font: "inherit" }}
+                  >
+                    yeniden hesapla
+                  </button>
+                </>
+              ) : !urun ? (
+                "ürün seçilince hesaplanır"
+              ) : urun.raf_omru_gun ? (
+                `üretim + ${urun.raf_omru_gun} gün raf ömrü`
+              ) : (
+                "kartta raf ömrü yok, 6 ay varsayıldı"
+              )}
+            </small>
           </div>
           <div className="alan" style={{ flex: "1 1 160px" }}>
             <label htmlFor="h_sorumlu">Sorumlu</label>
