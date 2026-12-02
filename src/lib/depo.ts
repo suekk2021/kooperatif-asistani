@@ -1,9 +1,19 @@
 import type { Depo, StokDepoDurumu } from "@/types/database";
 
-/** Stokun tutulduğu depolar, ekranda gösterim sırasıyla (Hammadde → Üretim → Mamül). */
+const SIRA = { hammadde: 0, uretim: 1, mamul: 2, satis: 3, gider: 4 } as const;
+
+export const DEPO_TURU_ADI = { hammadde: "Ana depo", uretim: "Ana depo", mamul: "Ana depo", satis: "Satış deposu", gider: "Gider deposu" } as const;
+
+/** Stokun tutulduğu açık depolar, ekranda gösterim sırasıyla (Hammadde → Üretim → Mamül → satış → gider depoları). */
 export function gorevliDepolar(depolar: Depo[]): Depo[] {
-  const sira = { hammadde: 0, uretim: 1, mamul: 2 } as const;
-  return depolar.filter((d) => d.gorev && d.aktif).sort((a, b) => sira[a.gorev!] - sira[b.gorev!]);
+  return depolar
+    .filter((d) => d.gorev && d.aktif)
+    .sort((a, b) => SIRA[a.gorev!] - SIRA[b.gorev!] || a.ad.localeCompare(b.ad, "tr"));
+}
+
+/** Satışın düşebileceği depolar: Mamül + açık satış depoları. */
+export function satisDepolari(depolar: Depo[]): Depo[] {
+  return gorevliDepolar(depolar).filter((d) => d.gorev === "mamul" || d.gorev === "satis");
 }
 
 /** kart id → depo id → miktar */

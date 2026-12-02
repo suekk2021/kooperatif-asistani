@@ -166,6 +166,29 @@ const BOLUMLER: Bolum[] = [
     ),
   },
   {
+    baslik: "Ofisten satış, misafire ikram",
+    alt: "Satış deposu, gider deposu ve tüketim kaydı",
+    icerik: (
+      <>
+        <p>
+          Ana depolar dışında yönetim <B>Stok</B> → <B>Depolar</B> ekranından <b>satış deposu</b> (ör. Ofis) ya da{" "}
+          <b>gider deposu</b> (ör. Yemek) açabilir. Ürün bu depolara Mamül&apos;den <B>Depo transferi</B> ile verilir.
+        </p>
+        <ol>
+          <li>
+            <b>Ofisten satış:</b> <B>Yeni satış</B> ekranında <b>Hangi depodan</b> kısmında Ofis seçilir; ürün Ofis deposundan
+            düşer. İadesi de Ofis deposuna döner.
+          </li>
+          <li>
+            <b>İkram / temsil ağırlama:</b> <B>Stok</B> → <B>Tüketim</B>. <T yol="＋ → Tüketim" /> Depo (Yemek), ürün ve miktarı
+            girin; ürün maliyet bedeliyle stoktan düşer ve <b>770 Genel Yönetim Giderleri</b>ne yazılır.
+          </li>
+        </ol>
+        <p className="soluk">Yanlış girilen tüketim iptal edilirse ürün depoya döner, gider kaydı geri alınır.</p>
+      </>
+    ),
+  },
+  {
     baslik: "Üretim yaptık",
     alt: "Bir parti (ör. su böreği) hazırlandı — telefondan da girilebilir",
     icerik: (

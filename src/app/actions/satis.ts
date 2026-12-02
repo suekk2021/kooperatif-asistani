@@ -24,6 +24,8 @@ export type SatisGirdisi = {
   vade_tarihi?: string;
   aciklama?: string;
   odeme_hesap_id: string | null;
+  /** Boşsa Mamül depo. */
+  depo_id?: number | null;
   kalemler: SatisKalemGirdisi[];
 };
 

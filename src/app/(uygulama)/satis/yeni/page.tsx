@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SatisFormu, type SatilabilirUrun, type SatisMusterisi } from "@/components/satis/SatisFormu";
+import { depoMiktarlari, satisDepolari } from "@/lib/depo";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { maliyetGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
 import { bugunIstanbul } from "@/lib/tarih";
-import type { BirimDonusumu, FiyatListesi, FiyatListesiKalemi, KasaBankaHesabi, KdvOrani, StokDurumu, StokKarti } from "@/types/database";
+import type { BirimDonusumu, Depo, FiyatListesi, FiyatListesiKalemi, KasaBankaHesabi, KdvOrani, StokDepoDurumu, StokDurumu, StokKarti } from "@/types/database";
 
 export default async function YeniSatisPage() {
   const rol = await mevcutRol();
@@ -24,6 +25,8 @@ export default async function YeniSatisPage() {
     { data: listeVeri },
     { data: fiyatVeri },
     { data: donusumVeri },
+    { data: depoVeri },
+    { data: depoDurumVeri },
   ] = await Promise.all([
     supabase.from("cariler").select("id, unvan, kod, vade_gun, fiyat_listesi_id").eq("tur", "musteri").eq("aktif", true).order("unvan"),
     supabase
@@ -40,7 +43,11 @@ export default async function YeniSatisPage() {
     supabase.from("fiyat_listeleri").select("id, ad").eq("aktif", true).order("ad"),
     supabase.from("fiyat_listesi_kalemleri").select("liste_id, stok_karti_id, fiyat"),
     supabase.from("birim_donusumleri").select("stok_karti_id, birim, katsayi").eq("aktif", true).order("katsayi"),
+    supabase.from("depolar").select("*"),
+    supabase.from("stok_depo_durumu").select("*"),
   ]);
+  const depolar = satisDepolari((depoVeri ?? []) as Depo[]);
+  const depoStok = depoMiktarlari((depoDurumVeri ?? []) as StokDepoDurumu[]);
   const durum = new Map(((durumVeri ?? []) as StokDurumu[]).map((d) => [d.stok_karti_id, d]));
   const donusumler = new Map<string, { birim: string; katsayi: number }[]>();
   for (const d of (donusumVeri ?? []) as Pick<BirimDonusumu, "stok_karti_id" | "birim" | "katsayi">[]) {
@@ -48,7 +55,7 @@ export default async function YeniSatisPage() {
   }
   const urunler: SatilabilirUrun[] = ((urunVeri ?? []) as Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "kdv_orani" | "tur">[]).map((u) => ({
     ...u,
-    stok: Number(durum.get(u.id)?.miktar ?? 0),
+    depoStok: depoStok[u.id] ?? {},
     ortalama: maliyetGorur ? Number(durum.get(u.id)?.ortalama_maliyet ?? 0) : 0,
     donusumler: donusumler.get(u.id) ?? [],
   }));
@@ -108,6 +115,7 @@ export default async function YeniSatisPage() {
           fiyatlar={fiyatlar}
           kdvOranlari={(kdvVeri ?? []) as KdvOrani[]}
           tahsilatHesaplari={(hesapVeri ?? []) as KasaBankaHesabi[]}
+          depolar={depolar}
           hesapAdlari={Object.fromEntries(((planVeri ?? []) as { kod: string; ad: string }[]).map((h) => [h.kod, h.ad]))}
           bugun={bugunIstanbul()}
         />

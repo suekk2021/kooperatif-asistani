@@ -7,6 +7,14 @@
 
 > **24 Kas 2026 kapanış (kullanıcı):** aşağıdakiler bekleyen iş değil, hepsi "karşı taraftan istek gelirse yapılır". Fatih Bey'in ertelediği KDV / marj / 151-153 konuları listeden düştü; yeni istek gelince buraya eklenir.
 
+### 0. Yeni depolar: Ofis satış deposu + Yemek (temsil ağırlama) deposu (2 Ara 2026, Fatih Bey) — CANLIDA (2 Ara); TÜKETİM KAYDI MUHASEBECİ CEVABINI BEKLİYOR
+- **İstek:** (a) Ofis satış deposu: Mamül'den transferle beslenir, ayrı stok, gelen vatandaşa tek paket satış. (b) Yemek deposu: temsil ağırlama giderlerini takip için.
+- **Kodda durum (2 Ara doğrulandı):** depo ekleme ekranı yok; 3 depo `gorev` kısıtıyla sabit (`20261124100000_depo_bazli_stok.sql:11`), transfer/sayım yalnız görevli depolar; satış hep Mamül'den düşer (ekranda depo seçimi yok); stok hareket türlerinde "gidere çıkış/tüketim" yok (sayımla düşmek yanlış hesaba gider).
+- **Önerilen:** "Depolar" tanım ekranı (ad + tür: satış/gider deposu) → sonraki depoları kendileri açar; satış ekranına depo seçimi; gider deposuna "tüketim çıkışı → temsil ağırlama gideri" kaydı. Canlı yapı değişikliği → önce yerelde, veri silinmez.
+- **Fatih Bey'e sorulan 3 soru (kullanıcı iletti, cevap bekleniyor):** 1) Yemek deposuna dışarıdan alınan yiyecek-içecek mi, kendi ürünleri mi girecek? 2) Temsil ağırlama hangi gider hesabına (muhasebeci kararı; KDV'si genelde indirilemez — tahmin etme)? 3) Ofis satış parası ayrı kasaya mı, mevcut kasaya mı?
+- **Cevaplar (2 Ara):** 1) kendi ürünlerimiz 2) 770 Genel Yönetim Giderleri 3) Nagihan Hanım: mevcut kasa (ileride değişebilir).
+- **Yapıldı (yerelde):** migration `20261202100000_satis_ve_gider_depolari.sql` + Depolar/Tüketim ekranları + satışta depo seçimi; PGlite 30/30, build temiz. Ayrıntı MUHASEBE-PLANI.md en üstü. Bekleyen: canlıya alma/commit onayı; sonra yönetim iki depoyu ekrandan açacak; KDV/KKEG sorusu muhasebeciye.
+
 ### 1. Notlar yalnız ilgili kişilere görünsün (12 Kas 2026, kullanıcı)
 - **Sorun (kodda doğrulandı):** `src/app/(uygulama)/notlar/page.tsx` notları kimseye göre süzmüyor; veritabanı okuma kuralı da giriş yapan herkese açık (`20261111280000_not_medya.sql` yorumu: "notları zaten giriş yapan herkes görüyor"). Yani Fatih Bey'e yazılan not Nagihan Hanım'a da görünüyor.
 - **İstenen:** bir not yalnız gönderene ve alıcılarına görünsün. "Herkes" seçilmiş notu herkes görür.

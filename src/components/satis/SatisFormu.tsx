@@ -6,10 +6,11 @@ import type { FormSonucu } from "@/app/actions/cariler";
 import { satisKaydet } from "@/app/actions/satis";
 import { FormMesaji } from "@/components/FormMesaji";
 import { kodGoster, PARA_HESABI_TURU_ADI, sayi, tl, trSayi } from "@/lib/imece";
-import type { Cari, FiyatListesi, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
+import type { Cari, Depo, FiyatListesi, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
 
 export type SatilabilirUrun = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "kdv_orani" | "tur"> & {
-  stok: number;
+  /** depo id → miktar */
+  depoStok: Record<number, number>;
   ortalama: number;
   /** Aktif birim dönüşümleri: 1 birim = katsayi ana birim. */
   donusumler: { birim: string; katsayi: number }[];
@@ -46,6 +47,7 @@ export function SatisFormu({
   kdvOranlari,
   tahsilatHesaplari,
   hesapAdlari,
+  depolar,
   bugun,
 }: {
   musteriler: SatisMusterisi[];
@@ -57,6 +59,8 @@ export function SatisFormu({
   kdvOranlari: KdvOrani[];
   tahsilatHesaplari: KasaBankaHesabi[];
   hesapAdlari: Record<string, string>;
+  /** Satışın düşebileceği depolar (Mamül + satış depoları); ilk sıradaki Mamül. */
+  depolar: Depo[];
   bugun: string;
 }) {
   const router = useRouter();
@@ -66,6 +70,8 @@ export function SatisFormu({
   const [vade, setVade] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [odeme, setOdeme] = useState("");
+  const [depo, setDepo] = useState(depolar[0]?.id ?? 0);
+  const depoAdi = depolar.find((d) => d.id === depo)?.ad ?? "Stokta";
   const [genelIsk, setGenelIsk] = useState("");
   const [kalemler, setKalemler] = useState<Kalem[]>([bosKalem()]);
   const [ayrinti, setAyrinti] = useState(false);
@@ -114,7 +120,7 @@ export function SatisFormu({
     const kdvTutari = yuvarla((tutar * kdv) / 100);
     const onceki = urun ? kullanilan.get(urun.id) ?? 0 : 0;
     if (urun && Number.isFinite(miktar)) kullanilan.set(urun.id, onceki + miktar);
-    const yetersiz = urun && Number.isFinite(miktar) ? onceki + miktar > urun.stok : false;
+    const yetersiz = urun && Number.isFinite(miktar) ? onceki + miktar > (urun.depoStok[depo] ?? 0) : false;
     const maliyet = urun && Number.isFinite(miktar) ? yuvarla(urun.ortalama * miktar) : 0;
     return { k, urun, birim, girilen, miktar, fiyat, kdv, listedeYok, isk, brut, tutar, iskonto, kdvTutari, yetersiz, maliyet };
   });
@@ -170,6 +176,7 @@ export function SatisFormu({
         vade_tarihi: vade || undefined,
         aciklama: aciklama || undefined,
         odeme_hesap_id: odeme || null,
+        depo_id: depo || null,
         genel_iskonto_orani: genelOran,
         kalemler: hesaplanan.map((h) => ({
           stok_karti_id: h.urun!.id,
@@ -314,8 +321,8 @@ export function SatisFormu({
                     ? `Bu ürün müşterinin fiyat listesinde (${liste?.ad}) bulunamadı; satılamaz.`
                     : h.urun
                     ? h.yetersiz
-                      ? `Stokta ${sayi(h.urun.stok)} ${h.urun.birim} görünüyor — satış yine kaydedilir, stok eksiye düşer (üretim girişi henüz yoksa normal).`
-                      : `Stokta ${sayi(h.urun.stok)} ${h.urun.birim}`
+                      ? `${depoAdi}: ${sayi(h.urun.depoStok[depo] ?? 0)} ${h.urun.birim} görünüyor — satış yine kaydedilir, stok eksiye düşer (üretim girişi henüz yoksa normal).`
+                      : `${depoAdi}: ${sayi(h.urun.depoStok[depo] ?? 0)} ${h.urun.birim}`
                     : h.k.urunAdi
                       ? "Bu adla satılabilir ürün yok."
                       : ""}
@@ -346,6 +353,18 @@ export function SatisFormu({
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 18, justifyContent: "space-between", alignItems: "flex-end" }}>
+          {depolar.length > 1 && (
+            <div className="alan" style={{ flex: "0 1 auto" }}>
+              <label>Hangi depodan</label>
+              <div className="secim">
+                {depolar.map((d) => (
+                  <button key={d.id} type="button" className={depo === d.id ? "aktif" : undefined} onClick={() => setDepo(d.id)}>
+                    {d.ad}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="alan" style={{ flex: "0 1 auto" }}>
             <label>Ödeme</label>
             <div className="secim">

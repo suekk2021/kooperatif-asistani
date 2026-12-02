@@ -30,7 +30,10 @@ export default async function TransferPage() {
       <div className="sayfa-bas">
         <div>
           <h1>Depolar arası transfer</h1>
-          <p>Hammadde deposundan Üretim deposuna malzeme verin. Üretimde reçete malzemeleri yalnız Üretim deposundan düşer.</p>
+          <p>
+            Hammadde deposundan Üretim deposuna malzeme, Mamül deposundan Ofis/Yemek gibi depolara ürün verin. Üretimde reçete
+            malzemeleri yalnız Üretim deposundan düşer.
+          </p>
         </div>
         <div className="ust-araclar">
           <Link href="/stok" className="btn btn-cizgi">

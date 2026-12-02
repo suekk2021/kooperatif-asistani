@@ -32,11 +32,15 @@ export default async function SatisDetayPage({ params }: { params: Promise<{ id:
   const hesapAdlari = new Map(((hesapVeri ?? []) as { kod: string; ad: string }[]).map((h) => [h.kod, h.ad]));
 
   const fisIdleri = [f.fis_id, f.iptal_fis_id, ...tahsilatlar.flatMap((o) => [o.fis_id, o.iptal_fis_id])].filter(Boolean) as string[];
-  const [{ data: urunVeri }, { data: satirVeri }, { data: odemeHesapVeri }] = await Promise.all([
+  const [{ data: urunVeri }, { data: satirVeri }, { data: odemeHesapVeri }, { data: depoVeri }] = await Promise.all([
     supabase.from("stok_kartlari").select("id, ad, kod, birim").in("id", kalemler.map((k) => k.stok_karti_id)),
     supabase.from("yevmiye_satirlari").select("*").in("fis_id", fisIdleri).order("sira"),
     f.odeme_hesap_id ? supabase.from("kasa_banka_hesaplari").select("*").eq("id", f.odeme_hesap_id).single() : Promise.resolve({ data: null }),
+    f.depo_id ? supabase.from("depolar").select("ad, gorev").eq("id", f.depo_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  // Yalnız Mamül dışı depodan yapılan satışta gösterilir (eski satışların deposu boş = Mamül).
+  const depo = depoVeri as { ad: string; gorev: string | null } | null;
+  const satisDeposu = depo && depo.gorev !== "mamul" ? depo.ad : null;
   const urun = new Map(((urunVeri ?? []) as Pick<StokKarti, "id" | "ad" | "kod" | "birim">[]).map((u) => [u.id, u]));
   const satirlar = (satirVeri ?? []) as YevmiyeSatiri[];
   const odemeHesabi = odemeHesapVeri as KasaBankaHesabi | null;
@@ -55,6 +59,7 @@ export default async function SatisDetayPage({ params }: { params: Promise<{ id:
           <p>
             <Link href={`/cariler/${cari.id}`}>{cari.unvan}</Link> <span className="kod">{kodGoster(cari.kod)}</span> · {tarihTR(f.tarih)}
             {f.vade_tarihi && ` · vade ${tarihTR(f.vade_tarihi)}`}
+            {satisDeposu && ` · ${satisDeposu}`}
           </p>
         </div>
         <div className="ust-araclar">

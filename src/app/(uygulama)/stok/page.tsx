@@ -62,6 +62,12 @@ export default async function StokPage({
           <Link href="/stok/transfer" className="btn btn-cizgi">
             Depo transferi
           </Link>
+          <Link href="/stok/tuketim" className="btn btn-cizgi">
+            Tüketim
+          </Link>
+          <Link href="/stok/depolar" className="btn btn-cizgi">
+            Depolar
+          </Link>
           <Link href="/stok/gruplar" className="btn btn-cizgi">
             Stok grupları
           </Link>
@@ -195,8 +201,9 @@ export default async function StokPage({
       </div>
       <p className="not">
         Alış Hammadde deposuna (ticari mal Mamül deposuna) girer; üretimde malzeme Üretim deposundan düşer, ürün Mamül deposuna
-        girer; satış Mamül deposundan çıkar. Hammaddeyi üretime vermek için Depo transferi kullanılır. Değer ortalama maliyetle
-        hesaplanır.
+        girer; satış Mamül deposundan (ya da satış ekranında seçilen satış deposundan) çıkar. Hammaddeyi üretime, ürünü Ofis ya da
+        Yemek gibi depolara vermek için Depo transferi kullanılır; ikram edilen ürün Tüketim ile gidere yazılır. Değer ortalama
+        maliyetle hesaplanır.
       </p>
     </>
   );

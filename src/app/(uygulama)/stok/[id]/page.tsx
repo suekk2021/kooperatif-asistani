@@ -33,6 +33,7 @@ const KAYNAK: Record<string, { ad: string; yol?: string; renk: string }> = {
   acilis: { ad: "Açılış", renk: "e-gri" },
   iade: { ad: "İade", yol: "/iade/", renk: "e-mavi" },
   transfer: { ad: "Transfer", yol: "/stok/transfer/", renk: "e-gri" },
+  tuketim: { ad: "Tüketim (gider)", yol: "/stok/tuketim/", renk: "e-amber" },
   iptal: { ad: "İptal", renk: "e-kirmizi" },
 };
 

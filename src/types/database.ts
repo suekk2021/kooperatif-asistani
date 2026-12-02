@@ -131,7 +131,8 @@ export type StokKarti = {
   updated_at: string;
 };
 
-export type DepoGorevi = "hammadde" | "uretim" | "mamul";
+/** satis: ek satış deposu (Ofis gibi); gider: içinden tüketim gidere yazılan depo (Yemek gibi). */
+export type DepoGorevi = "hammadde" | "uretim" | "mamul" | "satis" | "gider";
 /** gorev boş olanlar eski etiket depolarıdır (Kuru/Soğuk); stok yalnız görevli depolarda tutulur. */
 export type Depo = { id: number; ad: string; aciklama: string | null; aktif: boolean; gorev: DepoGorevi | null };
 export type StokDepoDurumu = { stok_karti_id: string; depo_id: number; miktar: number; deger: number };
@@ -291,6 +292,8 @@ export type SatisFaturasi = {
   genel_toplam: number;
   maliyet_toplam: number;
   odeme_hesap_id: string | null;
+  /** Boşsa Mamül depo (2 Ara 2026 öncesi satışlar). */
+  depo_id: number | null;
   durum: BelgeDurumu;
   iptal_nedeni: string | null;
   fis_id: string | null;
