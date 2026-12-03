@@ -7,13 +7,14 @@ import { MuhasebeKarsiligi } from "@/components/MuhasebeKarsiligi";
 import { GirdiFormu, GirdiSilDugmesi, PartiBitirFormu } from "@/components/uretim/UretimFormlari";
 import { kodGoster, sayi, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
-import { karPayi } from "@/lib/maliyet";
+import { karPayi, satisFiyatiKaynagi, urunSatisFiyatlari } from "@/lib/maliyet";
+import { donemCoz } from "@/lib/raporlar/tipler";
 import { maliyetGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
 import { partiSuresiDk, saatTR, sktHesapla, sureYazisi, uretimFiresi, yuzde } from "@/lib/uretim";
 import type { PartiGirdisi, Recete, ReceteKalemi, StokKarti, UretimPartisi, YevmiyeSatiri } from "@/types/database";
 
-type Kart = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "satis_fiyati">;
+type Kart = Pick<StokKarti, "id" | "ad" | "kod" | "birim">;
 
 export default async function PartiPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,7 +25,7 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
 
   const [{ data: girdiVeri }, { data: kartVeri }, { data: receteVeri }, { data: hesapVeri }, rol] = await Promise.all([
     supabase.from("parti_girdileri").select("*").eq("parti_id", id).order("id"),
-    supabase.from("stok_kartlari").select("id, ad, kod, birim, satis_fiyati, raf_omru_gun, tur, aktif, birlestirildigi_kart"),
+    supabase.from("stok_kartlari").select("id, ad, kod, birim, raf_omru_gun, tur, aktif, birlestirildigi_kart"),
     supabase.from("receteler").select("*, recete_kalemleri(*)").eq("urun_karti_id", p.urun_karti_id).maybeSingle(),
     supabase.from("hesap_plani").select("kod, ad"),
     mevcutRol(),
@@ -53,7 +54,9 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
   const toplamCikti = Number(p.uretilen_miktar ?? 0) + Number(p.bozuk_miktar ?? 0);
   const fire = uretimFiresi(p);
   const saatlik = !acik && dk > 0 && p.uretilen_miktar ? (Number(p.uretilen_miktar) / dk) * 60 : null;
-  const fiyat = urun.satis_fiyati !== null ? Number(urun.satis_fiyati) : null;
+  // Kâr oranı partinin ayındaki satış fiyatıyla
+  const sf = maliyetGorur ? (await urunSatisFiyatlari(supabase, donemCoz(p.tarih.slice(0, 7), p.tarih), [urun.id])).get(urun.id) : null;
+  const fiyat = sf?.fiyat ?? null;
   const marj = karPayi(fiyat, p.birim_maliyet ? Number(p.birim_maliyet) : null);
 
   // Malzeme bazında toplam tartım + reçeteye göre olması gereken (kapanınca toplam çıktıya göre).
@@ -120,7 +123,7 @@ export default async function PartiPage({ params }: { params: Promise<{ id: stri
             <div className="deger num">{tl(p.birim_maliyet)}</div>
             <div className="alt">
               toplam {tl(p.malzeme_maliyeti)}
-              {fiyat ? ` · liste fiyatı ${tl(fiyat)} · kâr oranı ${yuzde(marj, 1)}` : " · liste fiyatı girilmemiş"}
+              {fiyat ? ` · satış fiyatı ${tl(fiyat)} (${satisFiyatiKaynagi(sf)}) · kâr oranı ${yuzde(marj, 1)}` : " · satış ve liste fiyatı yok"}
             </div>
           </div>
           )}

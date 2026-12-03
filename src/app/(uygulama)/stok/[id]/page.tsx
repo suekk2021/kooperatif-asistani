@@ -5,6 +5,9 @@ import { BirimDonusumleri } from "@/components/stok/BirimDonusumleri";
 import { STOK_TURU_ADI, kodGoster, sayi, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { maliyetGorurMu } from "@/lib/roller";
+import { ALIS_FIYATLI_TURLER, satisFiyatiKaynagi, urunSatisFiyatlari } from "@/lib/maliyet";
+import { donemCoz } from "@/lib/raporlar/tipler";
+import { bugunIstanbul } from "@/lib/tarih";
 import { createClient } from "@/lib/supabase/server";
 import { gorevliDepolar } from "@/lib/depo";
 import type { BirimDonusumu, Depo, KdvOrani, StokDurumu, StokKarti } from "@/types/database";
@@ -69,7 +72,10 @@ export default async function StokKartiPage({ params }: { params: Promise<{ id: 
   }, []);
   gosterim.reverse();
 
-  const fiyat = kart.satis_fiyati !== null ? Number(kart.satis_fiyati) : null;
+  // Malzemede kartın tahmini alış fiyatı; ürünlerde bu ayın satış fiyatı (yoksa liste ortalaması)
+  const alisTarafi = ALIS_FIYATLI_TURLER.includes(kart.tur);
+  const sf = alisTarafi ? null : (await urunSatisFiyatlari(supabase, donemCoz(undefined, bugunIstanbul()), [kart.id])).get(kart.id);
+  const fiyat = alisTarafi ? (kart.satis_fiyati !== null ? Number(kart.satis_fiyati) : null) : (sf?.fiyat ?? null);
   const ortalama = Number(durum?.ortalama_maliyet ?? 0);
   const maliyetGorur = maliyetGorurMu(rol);
 
@@ -124,10 +130,12 @@ export default async function StokKartiPage({ params }: { params: Promise<{ id: 
           </>
         )}
         <div className="kart kart-ic metrik">
-          <div className="etiket">Liste fiyatı</div>
+          <div className="etiket">{alisTarafi ? "Tahmini alış fiyatı" : "Satış fiyatı (bu ay)"}</div>
           <div className="deger num">{fiyat !== null ? tl(fiyat) : "—"}</div>
           <div className="alt">
-            {maliyetGorur && fiyat && ortalama > 0 ? `malzeme marjı %${Math.round(((fiyat - ortalama) / fiyat) * 100)}` : "KDV hariç"}
+            {alisTarafi
+              ? "KDV hariç · alış kaydı yokken maliyette kullanılır"
+              : `KDV hariç · ${satisFiyatiKaynagi(sf)}${maliyetGorur && fiyat && ortalama > 0 ? ` · malzeme marjı %${Math.round(((fiyat - ortalama) / fiyat) * 100)}` : ""}`}
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { stokKartiGuncelle } from "@/app/actions/stok";
 import { FormMesaji } from "@/components/FormMesaji";
 import { FiyatListesiSecimi } from "@/components/cari/FiyatListesiSecimi";
 import { STOK_BIRIMLERI, sayiGirdi } from "@/lib/imece";
+import { ALIS_FIYATLI_TURLER } from "@/lib/maliyet";
 import type { Cari, FiyatListesi, KdvOrani, StokKarti } from "@/types/database";
 
 function AktifKutusu({ aktif, aciklama }: { aktif: boolean; aciklama: string }) {
@@ -145,10 +146,13 @@ export function StokKartiDuzenleFormu({
           <label htmlFor="min_stok">Asgari stok (uyarı sınırı)</label>
           <input id="min_stok" name="min_stok" defaultValue={sayiGirdi(kart.min_stok)} inputMode="decimal" />
         </div>
-        <div className="alan">
-          <label htmlFor="satis_fiyati">Liste satış fiyatı (KDV hariç)</label>
-          <input id="satis_fiyati" name="satis_fiyati" defaultValue={sayiGirdi(kart.satis_fiyati)} inputMode="decimal" />
-        </div>
+        {ALIS_FIYATLI_TURLER.includes(kart.tur) && (
+          <div className="alan">
+            <label htmlFor="satis_fiyati">Tahmini alış fiyatı (KDV hariç)</label>
+            <input id="satis_fiyati" name="satis_fiyati" defaultValue={sayiGirdi(kart.satis_fiyati)} inputMode="decimal" />
+            <small className="soluk">Alış faturası girilene kadar reçete maliyetinde kullanılır.</small>
+          </div>
+        )}
         {(kart.tur === "mamul" || kart.tur === "yari_mamul") && (
           <div className="alan" style={{ flexBasis: 160, flexGrow: 0 }}>
             <label htmlFor="raf_omru_gun">Raf ömrü (gün)</label>

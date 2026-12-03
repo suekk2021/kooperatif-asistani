@@ -5,6 +5,7 @@ import type { FormSonucu } from "@/app/actions/cariler";
 import { stokKartiEkle } from "@/app/actions/stok";
 import { FormMesaji } from "@/components/FormMesaji";
 import { STOK_BIRIMLERI, STOK_TURU_ADI } from "@/lib/imece";
+import { ALIS_FIYATLI_TURLER } from "@/lib/maliyet";
 import type { KdvOrani, StokGrubu } from "@/types/database";
 
 type Girdi = Record<string, string>;
@@ -108,10 +109,13 @@ function KartAlanlari({
         <label htmlFor="min_stok">Asgari stok (uyarı sınırı)</label>
         <input id="min_stok" name="min_stok" inputMode="decimal" placeholder="Örn. 50" defaultValue={girdi.min_stok ?? ""} />
       </div>
-      <div className="alan">
-        <label htmlFor="satis_fiyati">Liste satış fiyatı (KDV hariç, ürünse)</label>
-        <input id="satis_fiyati" name="satis_fiyati" inputMode="decimal" placeholder="0,00" defaultValue={girdi.satis_fiyati ?? ""} />
-      </div>
+      {grup && ALIS_FIYATLI_TURLER.includes(grup.tur) && (
+        <div className="alan">
+          <label htmlFor="satis_fiyati">Tahmini alış fiyatı (KDV hariç)</label>
+          <input id="satis_fiyati" name="satis_fiyati" inputMode="decimal" placeholder="0,00" defaultValue={girdi.satis_fiyati ?? ""} />
+          <small className="soluk">Alış faturası girilene kadar reçete maliyetinde kullanılır. Ürünlerin satış fiyatı fiyat listesinden gelir.</small>
+        </div>
+      )}
       {(grup?.tur === "mamul" || grup?.tur === "yari_mamul") && (
         <div className="alan" style={{ flexBasis: 160, flexGrow: 0 }}>
           <label htmlFor="raf_omru_gun">Raf ömrü (gün)</label>

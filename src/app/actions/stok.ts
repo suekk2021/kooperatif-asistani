@@ -104,7 +104,8 @@ export async function stokKartiGuncelle(id: string, formData: FormData): Promise
       birim,
       kdv_orani: ondalik(formData, "kdv_orani") ?? 1,
       min_stok: minStok !== null && minStok >= 0 ? minStok : null,
-      satis_fiyati: ondalik(formData, "satis_fiyati"),
+      // Fiyat alanı yalnız malzeme kartlarında var; ürün kartında eski değer silinmeden kalır.
+      ...(formData.has("satis_fiyati") ? { satis_fiyati: ondalik(formData, "satis_fiyati") } : {}),
       raf_omru_gun: raf.gun,
       notlar: metin(formData, "notlar"),
       aktif,

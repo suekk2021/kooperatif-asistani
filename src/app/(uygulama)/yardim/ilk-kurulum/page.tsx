@@ -181,7 +181,7 @@ export default function IlkKurulumPage() {
               <tr><td><b>Hammadde</b></td><td>Üretimde kullanılan malzeme</td><td>Un, peynir, yağ</td></tr>
               <tr><td><b>Ambalaj</b></td><td>Paketleme malzemesi</td><td>Kutu, poşet, etiket</td></tr>
               <tr><td><b>Yarı mamul</b></td><td>Üretilip başka bir üründe kullanılan ara ürün</td><td>Hazır hamur, iç harcı</td></tr>
-              <tr><td><b>Ürün (mamul)</b></td><td>Kendi ürettiğimiz, sattığımız ürün. Liste satış fiyatı bu türde girilir.</td><td>Su böreği, mantı</td></tr>
+              <tr><td><b>Ürün (mamul)</b></td><td>Kendi ürettiğimiz, sattığımız ürün. Satış fiyatı fiyat listelerinden gelir.</td><td>Su böreği, mantı</td></tr>
               <tr><td><b>Ticari mal</b></td><td>Alıp üretmeden aynen sattığımız mal</td><td>Hazır ürün</td></tr>
             </tbody>
           </table>

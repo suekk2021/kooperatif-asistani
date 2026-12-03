@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { ReceteFormu } from "@/components/uretim/ReceteFormu";
 import { sayi, tl } from "@/lib/imece";
-import { guncelBirimMaliyetler, receteBirimMaliyeti } from "@/lib/maliyet";
+import { guncelBirimMaliyetler, receteBirimMaliyeti, satisFiyatiKaynagi, urunSatisFiyatlari } from "@/lib/maliyet";
+import { donemCoz } from "@/lib/raporlar/tipler";
+import { bugunIstanbul } from "@/lib/tarih";
 import { maliyetGorurMu } from "@/lib/roller";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { createClient } from "@/lib/supabase/server";
 import type { Recete, ReceteKalemi, StokKarti } from "@/types/database";
 
-type Kart = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "tur" | "satis_fiyati">;
+type Kart = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "tur">;
 
 export default async function RecetelerPage() {
   const supabase = await createClient();
   const [{ data: kartVeri }, { data: receteVeri }, rol] = await Promise.all([
-    supabase.from("stok_kartlari").select("id, ad, kod, birim, tur, satis_fiyati").eq("aktif", true).is("birlestirildigi_kart", null).order("ad"),
+    supabase.from("stok_kartlari").select("id, ad, kod, birim, tur").eq("aktif", true).is("birlestirildigi_kart", null).order("ad"),
     supabase.from("receteler").select("*, recete_kalemleri(*)"),
     mevcutRol(),
   ]);
@@ -31,6 +33,8 @@ export default async function RecetelerPage() {
   const yazabilir = duzenlemeYetkisiVarMi(rol);
   const maliyetGorur = maliyetGorurMu(rol);
   const birimMaliyet = maliyetGorur ? await guncelBirimMaliyetler(supabase) : null;
+  const bugun = bugunIstanbul();
+  const satisFiyatlari = maliyetGorur ? await urunSatisFiyatlari(supabase, donemCoz(undefined, bugun)) : null;
   const istemciMaliyeti = birimMaliyet
     ? Object.fromEntries(malzemeler.map((m) => [m.id, birimMaliyet.get(m.id) ?? null]))
     : null;
@@ -89,7 +93,15 @@ export default async function RecetelerPage() {
                   <ReceteFormu
                     urun={u}
                     malzemeler={malzemeler}
-                    maliyet={istemciMaliyeti ? { birim: istemciMaliyeti, satisFiyati: u.satis_fiyati !== null ? Number(u.satis_fiyati) : null } : null}
+                    maliyet={
+                      istemciMaliyeti
+                        ? {
+                            birim: istemciMaliyeti,
+                            satisFiyati: satisFiyatlari?.get(u.id)?.fiyat ?? null,
+                            fiyatKaynagi: satisFiyatiKaynagi(satisFiyatlari?.get(u.id)),
+                          }
+                        : null
+                    }
                     mevcut={
                       r
                         ? { cikti_miktari: Number(r.cikti_miktari), kalemler: r.recete_kalemleri.map((k) => ({ stok_karti_id: k.stok_karti_id, miktar: Number(k.miktar) })) }

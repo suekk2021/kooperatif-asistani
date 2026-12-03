@@ -131,7 +131,7 @@ export function ReceteFormu({
   malzemeler: KartOzeti[];
   mevcut: { cikti_miktari: number; kalemler: { stok_karti_id: string; miktar: number }[] } | null;
   /** Yalnız maliyet görme yetkisi olana gelir (malzeme id → bugünkü birim maliyet; null = fiyatı bilinmiyor). */
-  maliyet?: { birim: Record<string, BirimMaliyet | null>; satisFiyati: number | null } | null;
+  maliyet?: { birim: Record<string, BirimMaliyet | null>; satisFiyati: number | null; fiyatKaynagi: string } | null;
 }) {
   const adla = new Map(malzemeler.map((m) => [kucuk(m.ad), m]));
   const idle = new Map(malzemeler.map((m) => [m.id, m]));
@@ -267,8 +267,8 @@ export function ReceteFormu({
             <b className="num">{birimMaliyet !== null ? tl(birimMaliyet) : "—"}</b>
           </div>
           <div>
-            <span className="soluk">Liste satış fiyatı (KDV hariç)</span>
-            <b className="num">{maliyet.satisFiyati !== null ? tl(maliyet.satisFiyati) : "girilmemiş"}</b>
+            <span className="soluk">Satış fiyatı (KDV hariç, bu ay) · {maliyet.fiyatKaynagi}</span>
+            <b className="num">{maliyet.satisFiyati !== null ? tl(maliyet.satisFiyati) : "—"}</b>
           </div>
           <div>
             <span className="soluk">Kâr oranı (maliyet üzerine)</span>
@@ -280,7 +280,7 @@ export function ReceteFormu({
           <p className="soluk">
             Yalnız malzeme ve ambalaj; işçilik ve genel gider hariç. Malzeme fiyatı bugünkü ortalama maliyetten, stok yoksa son
             alıştan alınır.
-            {satirlar.some(kartFiyatli) && " * Alış kaydı olmayan malzemede stok kartındaki fiyat kullanıldı."}
+            {satirlar.some(kartFiyatli) && " * Alış kaydı olmayan malzemede stok kartındaki tahmini alış fiyatı kullanıldı."}
             {fiyatsiz.length > 0 && <span className="amber"> Fiyatı bilinmeyen: {fiyatsiz.join(", ")} — maliyet eksik.</span>}
           </p>
         </div>

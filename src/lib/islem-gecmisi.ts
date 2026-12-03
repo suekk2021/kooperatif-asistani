@@ -33,7 +33,7 @@ export const KAYIT_TURLERI: Record<string, { ad: string; yol?: (id: string) => s
 const ALAN_ADLARI: Record<string, string> = {
   unvan: "unvan", ad: "ad", telefon: "telefon", eposta: "e-posta", adres: "adres", vergi_no: "vergi no",
   vergi_dairesi: "vergi dairesi", iban: "IBAN", vade_gun: "vade (gün)", aktif: "aktif", birim: "birim",
-  satis_fiyati: "liste fiyatı", min_stok: "asgari stok", kdv_orani: "KDV", notlar: "notlar", durum: "durum",
+  satis_fiyati: "kart fiyatı", min_stok: "asgari stok", kdv_orani: "KDV", notlar: "notlar", durum: "durum",
   iptal_nedeni: "iptal nedeni", uretilen_miktar: "paketlenen", bozuk_miktar: "bozuk", bozuk_neden: "fire nedeni",
   skt: "son kullanma", lot_no: "lot", sorumlu: "sorumlu", aciklama: "açıklama", tarih: "tarih", karsi_hesap: "karşı hesap",
   fiyat: "fiyat", katsayi: "ana birim karşılığı", fiyat_listesi_id: "fiyat listesi",

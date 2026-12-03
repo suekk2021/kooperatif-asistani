@@ -17,7 +17,7 @@ export default async function FiyatListesiPage({ params }: { params: Promise<{ i
 
   const [{ data: kalemVeri }, { data: urunVeri }, { data: donusumVeri }, { data: musteriVeri }, rol] = await Promise.all([
     supabase.from("fiyat_listesi_kalemleri").select("*").eq("liste_id", id),
-    supabase.from("stok_kartlari").select("id, ad, kod, birim, tur, aktif, satis_fiyati, birlestirildigi_kart").order("ad"),
+    supabase.from("stok_kartlari").select("id, ad, kod, birim, tur, aktif, birlestirildigi_kart").order("ad"),
     supabase.from("birim_donusumleri").select("*").eq("aktif", true),
     supabase.from("cariler").select("id, unvan, kod").eq("fiyat_listesi_id", id).eq("aktif", true).order("unvan"),
     mevcutRol(),
@@ -28,7 +28,7 @@ export default async function FiyatListesiPage({ params }: { params: Promise<{ i
   for (const d of (donusumVeri ?? []) as BirimDonusumu[]) {
     donusumler.set(d.stok_karti_id, [...(donusumler.get(d.stok_karti_id) ?? []), { birim: d.birim, katsayi: Number(d.katsayi) }]);
   }
-  type Urun = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "tur" | "aktif" | "satis_fiyati" | "birlestirildigi_kart">;
+  type Urun = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "tur" | "aktif" | "birlestirildigi_kart">;
   const satilabilir = (u: Urun) => (u.tur === "mamul" || u.tur === "ticari_mal") && u.aktif && !u.birlestirildigi_kart;
   // Satılabilir kartlar + satışı kalkmış ama hâlâ listede duran kartlar (listeden çıkarılabilsin diye)
   const satirlar: FiyatSatiri[] = ((urunVeri ?? []) as Urun[])
@@ -38,7 +38,6 @@ export default async function FiyatListesiPage({ params }: { params: Promise<{ i
       kod: u.kod,
       ad: u.ad,
       birim: u.birim,
-      kartFiyati: u.satis_fiyati !== null ? Number(u.satis_fiyati) : null,
       satilabilir: satilabilir(u),
       donusumler: donusumler.get(u.id) ?? [],
     }));
