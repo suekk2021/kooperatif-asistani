@@ -32,12 +32,15 @@ export default async function SatisDetayPage({ params }: { params: Promise<{ id:
   const hesapAdlari = new Map(((hesapVeri ?? []) as { kod: string; ad: string }[]).map((h) => [h.kod, h.ad]));
 
   const fisIdleri = [f.fis_id, f.iptal_fis_id, ...tahsilatlar.flatMap((o) => [o.fis_id, o.iptal_fis_id])].filter(Boolean) as string[];
-  const [{ data: urunVeri }, { data: satirVeri }, { data: odemeHesapVeri }, { data: depoVeri }] = await Promise.all([
+  const [{ data: urunVeri }, { data: satirVeri }, { data: odemeHesapVeri }, { data: depoVeri }, { data: subeVeri }] = await Promise.all([
     supabase.from("stok_kartlari").select("id, ad, kod, birim").in("id", kalemler.map((k) => k.stok_karti_id)),
     supabase.from("yevmiye_satirlari").select("*").in("fis_id", fisIdleri).order("sira"),
     f.odeme_hesap_id ? supabase.from("kasa_banka_hesaplari").select("*").eq("id", f.odeme_hesap_id).single() : Promise.resolve({ data: null }),
     f.depo_id ? supabase.from("depolar").select("ad, gorev").eq("id", f.depo_id).maybeSingle() : Promise.resolve({ data: null }),
+    f.sube_id ? supabase.from("cari_subeleri").select("kod, adres, iller(ad)").eq("id", f.sube_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const sube = subeVeri as { kod: string; adres: string; iller: { ad: string } | { ad: string }[] | null } | null;
+  const subeIli = sube ? (Array.isArray(sube.iller) ? sube.iller[0]?.ad : sube.iller?.ad) : null;
   // Yalnız Mamül dışı depodan yapılan satışta gösterilir (eski satışların deposu boş = Mamül).
   const depo = depoVeri as { ad: string; gorev: string | null } | null;
   const satisDeposu = depo && depo.gorev !== "mamul" ? depo.ad : null;
@@ -61,6 +64,11 @@ export default async function SatisDetayPage({ params }: { params: Promise<{ id:
             {f.vade_tarihi && ` · vade ${tarihTR(f.vade_tarihi)}`}
             {satisDeposu && ` · ${satisDeposu}`}
           </p>
+          {sube && (
+            <p style={{ marginTop: 4 }}>
+              Teslim: <b>{sube.kod}</b> · {sube.adres} · {subeIli}
+            </p>
+          )}
         </div>
         <div className="ust-araclar">
           <Link href="/satis" className="btn btn-cizgi">

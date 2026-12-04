@@ -19,6 +19,8 @@ export type SatisKalemGirdisi = {
 export type SatisGirdisi = {
   genel_iskonto_orani?: number;
   cari_id: string;
+  /** Teslim şubesi; zorunlu (veritabanı tek şubeli müşteride kendisi seçer). */
+  sube_id?: string;
   belge_no?: string;
   tarih: string;
   vade_tarihi?: string;
@@ -40,6 +42,7 @@ function yenile() {
 
 export async function satisKaydet(girdi: SatisGirdisi): Promise<FormSonucu & { id?: string }> {
   if (!girdi.cari_id) return { hata: "Müşteri seçilmedi." };
+  if (!girdi.sube_id) return { hata: "Teslim şubesi seçilmedi." };
   if (!girdi.kalemler.length) return { hata: "En az bir ürün girin." };
   const eksik = girdi.kalemler.findIndex((k) => !k.stok_karti_id || !(k.girilen_miktar > 0));
   if (eksik !== -1) return { hata: `${eksik + 1}. satır eksik: ürün ve miktar girilmeli.` };

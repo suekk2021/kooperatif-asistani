@@ -24,6 +24,7 @@ export const KAYIT_TURLERI: Record<string, { ad: string; yol?: (id: string) => s
   acilis_ayarlari: { ad: "Açılış ayarı", yol: () => "/acilis" },
   kdv_oranlari: { ad: "KDV oranı" },
   depolar: { ad: "Depo" },
+  cari_subeleri: { ad: "Müşteri şubesi" },
   kapali_donemler: { ad: "Dönem kilidi" },
   kullanicilar: { ad: "Kişi ve yetki" },
   kullanici_sifre: { ad: "Şifre sıfırlama" },
@@ -36,7 +37,7 @@ const ALAN_ADLARI: Record<string, string> = {
   satis_fiyati: "kart fiyatı", min_stok: "asgari stok", kdv_orani: "KDV", notlar: "notlar", durum: "durum",
   iptal_nedeni: "iptal nedeni", uretilen_miktar: "paketlenen", bozuk_miktar: "bozuk", bozuk_neden: "fire nedeni",
   skt: "son kullanma", lot_no: "lot", sorumlu: "sorumlu", aciklama: "açıklama", tarih: "tarih", karsi_hesap: "karşı hesap",
-  fiyat: "fiyat", katsayi: "ana birim karşılığı", fiyat_listesi_id: "fiyat listesi",
+  fiyat: "fiyat", katsayi: "ana birim karşılığı", fiyat_listesi_id: "fiyat listesi", il_kodu: "il (plaka)", sube_id: "şube",
 };
 const GIZLI_ALANLAR = new Set(["updated_at", "created_at", "fis_id", "iptal_fis_id", "malzeme_maliyeti", "birim_maliyet", "bitis"]);
 

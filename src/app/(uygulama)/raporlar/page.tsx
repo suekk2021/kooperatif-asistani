@@ -18,17 +18,30 @@ function hucreYazisi(v: Hucre, tur: SutunTuru): string {
 
 const SAYISAL: SutunTuru[] = ["tl", "sayi", "yuzde"];
 
-export default async function RaporlarPage({ searchParams }: { searchParams: Promise<{ r?: string; ay?: string }> }) {
+export default async function RaporlarPage({ searchParams }: { searchParams: Promise<{ r?: string; ay?: string; il?: string }> }) {
   const rol = await mevcutRol();
   if (rol === "depo") redirect("/panel");
 
-  const { r, ay } = await searchParams;
+  const { r, ay, il: ilParam } = await searchParams;
   const kod = raporKodu(r);
   const bugun = bugunIstanbul();
   const donem = donemCoz(ay, bugun);
   const tanim = RAPORLAR.find((x) => x.kod === kod)!;
-  const rapor = await raporUret(await createClient(), kod, donem, bugun);
-  const excelAdresi = `/api/rapor-excel?r=${kod}&ay=${donem.ay}`;
+  const supabase = await createClient();
+  // İl filtresi yalnız satış raporunda; listede yalnız şubesi olan iller çıkar.
+  let filtreIller: { kod: number; ad: string }[] = [];
+  if (kod === "satis") {
+    const [{ data: subeVeri }, { data: ilVeri }] = await Promise.all([
+      supabase.from("cari_subeleri").select("il_kodu"),
+      supabase.from("iller").select("kod, ad"),
+    ]);
+    const kullanilan = new Set(((subeVeri ?? []) as { il_kodu: number }[]).map((x) => x.il_kodu));
+    filtreIller = ((ilVeri ?? []) as { kod: number; ad: string }[]).filter((x) => kullanilan.has(x.kod)).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  }
+  const il = kod === "satis" && filtreIller.some((x) => x.kod === Number(ilParam)) ? Number(ilParam) : null;
+  const ilAdi = il ? filtreIller.find((x) => x.kod === il)?.ad : null;
+  const rapor = await raporUret(supabase, kod, donem, bugun, il);
+  const excelAdresi = `/api/rapor-excel?r=${kod}&ay=${donem.ay}${il ? `&il=${il}` : ""}`;
 
   return (
     <>
@@ -37,6 +50,7 @@ export default async function RaporlarPage({ searchParams }: { searchParams: Pro
           <h1>Raporlar</h1>
           <p>
             {rapor.baslik} · {rapor.donemYazisi}
+            {ilAdi && ` · ${ilAdi}`}
           </p>
         </div>
         <div className="ust-araclar">
@@ -44,6 +58,16 @@ export default async function RaporlarPage({ searchParams }: { searchParams: Pro
             <form method="get" style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="hidden" name="r" value={kod} />
               <input type="month" name="ay" defaultValue={donem.ay} max={bugun.slice(0, 7)} aria-label="Dönem" style={{ minHeight: 38 }} />
+              {filtreIller.length > 0 && (
+                <select name="il" defaultValue={il ? String(il) : ""} aria-label="Teslim ili" style={{ minHeight: 38 }}>
+                  <option value="">Tüm iller</option>
+                  {filtreIller.map((x) => (
+                    <option key={x.kod} value={x.kod}>
+                      {x.ad}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button type="submit" className="btn btn-cizgi">
                 Göster
               </button>

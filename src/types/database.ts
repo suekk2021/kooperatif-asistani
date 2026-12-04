@@ -73,6 +73,24 @@ export type Cari = {
   updated_at: string;
 };
 
+// ===== Müşteri şubeleri / teslim yerleri (20261204100000_cari_subeleri.sql) =====
+
+/** kod = plaka kodu */
+export type Il = { kod: number; ad: string };
+
+export type CariSubesi = {
+  id: string;
+  cari_id: string;
+  /** Kısa tanım */
+  kod: string;
+  /** Açık tanım */
+  adres: string;
+  il_kodu: number;
+  aktif: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 // ===== Fiyat listesi + birim dönüşümü (20261128100000_fiyat_listesi_birim_donusumu.sql) =====
 
 export type FiyatListesi = {
@@ -294,6 +312,8 @@ export type SatisFaturasi = {
   odeme_hesap_id: string | null;
   /** Boşsa Mamül depo (2 Ara 2026 öncesi satışlar). */
   depo_id: number | null;
+  /** Teslim şubesi; boşsa 4 Ara 2026 öncesi satış (20261204100000_cari_subeleri.sql). */
+  sube_id: string | null;
   durum: BelgeDurumu;
   iptal_nedeni: string | null;
   fis_id: string | null;

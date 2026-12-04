@@ -20,10 +20,11 @@ export function raporKodu(r: string | undefined): RaporKodu {
   return RAPORLAR.some((x) => x.kod === r) ? (r as RaporKodu) : "satis";
 }
 
-export function raporUret(s: Istemci, kod: RaporKodu, d: Donem, bugun: string): Promise<Rapor> {
+/** il: yalnız satış raporunda kullanılır (teslim şubesinin ili, plaka kodu). */
+export function raporUret(s: Istemci, kod: RaporKodu, d: Donem, bugun: string, il?: number | null): Promise<Rapor> {
   switch (kod) {
     case "satis":
-      return satisRaporu(s, d);
+      return satisRaporu(s, d, il);
     case "fire":
       return fireRaporu(s, d);
     case "yaslandirma":

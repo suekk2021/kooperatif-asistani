@@ -19,10 +19,11 @@ export async function GET(request: NextRequest) {
   const donem = donemCoz(p.get("ay") ?? undefined, bugun);
 
   const supabase = await createClient();
-  const rapor = await raporUret(supabase, kod, donem, bugun);
+  const il = kod === "satis" ? Number(p.get("il")) || null : null;
+  const rapor = await raporUret(supabase, kod, donem, bugun, il && il >= 1 && il <= 81 ? il : null);
   const dosya = await raporExcel(rapor, "Suluova Üreten Eller Kadın Kooperatifi");
 
-  const dosyaAdi = `IMECE-${kod}-${kod === "yaslandirma" ? bugun : donem.ay}.xlsx`;
+  const dosyaAdi = `IMECE-${kod}-${kod === "yaslandirma" ? bugun : donem.ay}${il ? `-il${il}` : ""}.xlsx`;
   return new Response(new Uint8Array(dosya), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

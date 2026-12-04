@@ -166,6 +166,27 @@ const BOLUMLER: Bolum[] = [
     ),
   },
   {
+    baslik: "Müşteri şubeleri (teslim yerleri)",
+    alt: "Migros gibi çok şubeli müşteriler",
+    icerik: (
+      <>
+        <p>
+          Her satış bir <b>teslim şubesine</b> yapılır. Şube, müşteri kartında <B>Şubeler / teslim yerleri</B> bölümünden ya da satış
+          girerken <B>+ Yeni şube ekle</B> ile açılır. Üç alan zorunludur: <b>kısa tanım</b> (kod, ör. AMS-MERKEZ), <b>açık tanım</b>{" "}
+          (adres) ve <b>il</b> (listeden seçilir, elle yazılmaz).
+        </p>
+        <ol>
+          <li>Müşterinin tek şubesi varsa satışta kendiliğinden seçili gelir; birden fazlaysa seçmek gerekir.</li>
+          <li>Kullanılmayan şube silinmez, kartta &quot;Açık&quot; işareti kaldırılarak kapatılır; eski satışlarda görünmeye devam eder.</li>
+          <li>
+            <B>Satış</B> listesinde ve <B>Raporlar</B> → Satış ve kârlılık ekranında teslim iline göre süzebilirsiniz; raporda il ve şube
+            bazında toplamlar vardır.
+          </li>
+        </ol>
+      </>
+    ),
+  },
+  {
     baslik: "Ofisten satış, misafire ikram",
     alt: "Satış deposu, gider deposu ve tüketim kaydı",
     icerik: (

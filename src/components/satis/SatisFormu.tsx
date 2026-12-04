@@ -5,8 +5,9 @@ import { useMemo, useState, useTransition } from "react";
 import type { FormSonucu } from "@/app/actions/cariler";
 import { satisKaydet } from "@/app/actions/satis";
 import { FormMesaji } from "@/components/FormMesaji";
+import { YeniSubeFormu } from "@/components/cari/SubeFormlari";
 import { kodGoster, PARA_HESABI_TURU_ADI, sayi, tl, trSayi } from "@/lib/imece";
-import type { Cari, Depo, FiyatListesi, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
+import type { Cari, CariSubesi, Depo, FiyatListesi, Il, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
 
 export type SatilabilirUrun = Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "kdv_orani" | "tur"> & {
   /** depo id → miktar */
@@ -48,6 +49,8 @@ export function SatisFormu({
   tahsilatHesaplari,
   hesapAdlari,
   depolar,
+  subeler,
+  iller,
   bugun,
 }: {
   musteriler: SatisMusterisi[];
@@ -61,10 +64,16 @@ export function SatisFormu({
   hesapAdlari: Record<string, string>;
   /** Satışın düşebileceği depolar (Mamül + satış depoları); ilk sıradaki Mamül. */
   depolar: Depo[];
+  /** Yalnız açık şubeler. */
+  subeler: CariSubesi[];
+  iller: Il[];
   bugun: string;
 }) {
   const router = useRouter();
   const [cariId, setCariId] = useState("");
+  const [eklenenSubeler, setEklenenSubeler] = useState<CariSubesi[]>([]);
+  const [subeId, setSubeId] = useState("");
+  const [subeFormu, setSubeFormu] = useState(false);
   const [belgeNo, setBelgeNo] = useState("");
   const [tarih, setTarih] = useState(bugun);
   const [vade, setVade] = useState("");
@@ -81,6 +90,20 @@ export function SatisFormu({
   const urunAdla = useMemo(() => new Map(urunler.map((u) => [u.ad.toLocaleLowerCase("tr-TR").trim(), u])), [urunler]);
   const kdvKodu = useMemo(() => new Map(kdvOranlari.map((k) => [Number(k.oran), k.hesaplanan_kod])), [kdvOranlari]);
   const cari = musteriler.find((m) => m.id === cariId);
+  const ilAdi = useMemo(() => new Map(iller.map((il) => [il.kod, il.ad])), [iller]);
+  // Eklenen şube sayfa yenilenince subeler'e de gelir; aynı şube iki kez sayılmasın.
+  const tumSubeler = [...new Map([...subeler, ...eklenenSubeler].map((s) => [s.id, s])).values()];
+  const cariSubeleri = tumSubeler
+    .filter((s) => s.cari_id === cariId)
+    .sort((a, b) => a.kod.localeCompare(b.kod, "tr"));
+
+  // Tek şubeli müşteride şube kendiliğinden seçili gelir; şubesi yoksa ekleme formu açılır.
+  function musteriSec(id: string) {
+    setCariId(id);
+    const ss = tumSubeler.filter((s) => s.cari_id === id);
+    setSubeId(ss.length === 1 ? ss[0].id : "");
+    setSubeFormu(!!id && ss.length === 0);
+  }
   const liste = cari?.fiyat_listesi_id ? fiyatListeleri.find((l) => l.id === cari.fiyat_listesi_id) : undefined;
   const listeFiyatlari = liste ? fiyatlar[liste.id] ?? {} : {};
   // Müşteri seçiliyse ürün önerisinde yalnız onun listesindeki ürünler çıkar.
@@ -154,6 +177,9 @@ export function SatisFormu({
 
   function kaydet() {
     if (!cariId) return setSonuc({ hata: "Müşteri seçin." });
+    if (!subeId) {
+      return setSonuc({ hata: cariSubeleri.length ? "Teslim şubesini seçin." : `${cari?.unvan} için şube yok. Önce "Yeni şube ekle" ile teslim şubesini açın.` });
+    }
     if (!liste) return setSonuc({ hata: `${cari?.unvan} için fiyat listesi tanımlı değil. Müşteri kartından bir fiyat listesi seçilmeli.` });
     const yok = hesaplanan.findIndex((h) => h.listedeYok);
     if (yok !== -1) {
@@ -171,6 +197,7 @@ export function SatisFormu({
     baslat(async () => {
       const s = await satisKaydet({
         cari_id: cariId,
+        sube_id: subeId,
         belge_no: belgeNo || undefined,
         tarih,
         vade_tarihi: vade || undefined,
@@ -197,7 +224,7 @@ export function SatisFormu({
         <div className="form-satir">
           <div className="alan" style={{ flex: "2 1 260px" }}>
             <label htmlFor="cari">Müşteri *</label>
-            <select id="cari" value={cariId} onChange={(e) => setCariId(e.target.value)}>
+            <select id="cari" value={cariId} onChange={(e) => musteriSec(e.target.value)}>
               <option value="">Seçin</option>
               {musteriler.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -219,6 +246,63 @@ export function SatisFormu({
             <input id="vade" type="date" value={vade} onChange={(e) => setVade(e.target.value)} />
           </div>
         </div>
+        {cari && (
+          <div style={{ marginTop: -6 }}>
+            <div className="form-satir" style={{ alignItems: "flex-end" }}>
+              <div className="alan" style={{ flex: "2 1 260px" }}>
+                <label htmlFor="sube">Teslim şubesi *</label>
+                {cariSubeleri.length > 0 ? (
+                  <select id="sube" value={subeId} onChange={(e) => setSubeId(e.target.value)}>
+                    {cariSubeleri.length > 1 && <option value="">Seçin</option>}
+                    {cariSubeleri.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.kod} · {ilAdi.get(s.il_kodu)}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <b className="amber" style={{ minHeight: 42, display: "flex", alignItems: "center" }}>
+                    Bu müşterinin şubesi yok; aşağıdan ekleyin.
+                  </b>
+                )}
+              </div>
+              {!subeFormu && (
+                <div className="alan" style={{ flex: "0 1 auto" }}>
+                  <button type="button" className="btn btn-cizgi" onClick={() => setSubeFormu(true)}>
+                    + Yeni şube ekle
+                  </button>
+                </div>
+              )}
+            </div>
+            {subeId && (
+              <p className="soluk" style={{ margin: "6px 0 0", fontSize: 13 }}>
+                {cariSubeleri.find((s) => s.id === subeId)?.adres}
+              </p>
+            )}
+            {subeFormu && (
+              <div style={{ border: "1px solid var(--cizgi)", borderRadius: 12, padding: 12, marginTop: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <b>Yeni şube · {cari.unvan}</b>
+                  {cariSubeleri.length > 0 && (
+                    <button type="button" className="btn btn-cizgi" style={{ minHeight: 30, padding: "4px 10px", fontSize: 12.5 }} onClick={() => setSubeFormu(false)}>
+                      Vazgeç
+                    </button>
+                  )}
+                </div>
+                <YeniSubeFormu
+                  key={cari.id}
+                  cariId={cari.id}
+                  iller={iller}
+                  onEklendi={(yeni) => {
+                    setEklenenSubeler((ss) => [...ss, yeni]);
+                    setSubeId(yeni.id);
+                    setSubeFormu(false);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
         {cari && !liste && (
           <p className="amber" style={{ margin: "-8px 0 0", fontSize: 13.5 }}>
             {cari.unvan} için fiyat listesi tanımlı değil; satış yapılamaz. Müşteri kartından (Bilgileri düzenle → Fiyat listesi) bir liste

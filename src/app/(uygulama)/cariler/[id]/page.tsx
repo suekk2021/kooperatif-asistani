@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CariDuzenleFormu } from "@/components/KartDuzenleFormlari";
+import { SubeSatiri, YeniSubeFormu } from "@/components/cari/SubeFormlari";
 import { CARI_TURU_ADI, kodGoster, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { fiyatYetkiliMi } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
-import type { Cari, FiyatListesi, YevmiyeSatiri } from "@/types/database";
+import type { Cari, CariSubesi, FiyatListesi, Il, YevmiyeSatiri } from "@/types/database";
 
 type EkstreSatiri = YevmiyeSatiri & {
   yevmiye_fisleri: { fis_no: number; tarih: string; aciklama: string; kaynak_tur: string; kaynak_id: string | null; created_at: string };
@@ -31,11 +32,19 @@ export default async function CariEkstrePage({ params }: { params: Promise<{ id:
   if (!cariVeri) notFound();
   const cari = cariVeri as Cari;
 
-  const [{ data: iadeVeri }, { data: evrakHareketVeri }, { data: listeVeri }] = await Promise.all([
+  const musteri = cari.tur === "musteri";
+  const [{ data: iadeVeri }, { data: evrakHareketVeri }, { data: listeVeri }, { data: subeVeri }, { data: ilVeri }] = await Promise.all([
     supabase.from("iadeler").select("id").eq("cari_id", id),
     supabase.from("evrak_hareketleri").select("id, evrak_id").eq("cari_id", id),
     supabase.from("fiyat_listeleri").select("id, ad, aktif").order("ad"),
+    musteri ? supabase.from("cari_subeleri").select("*").eq("cari_id", id) : Promise.resolve({ data: [] }),
+    musteri ? supabase.from("iller").select("kod, ad").order("ad") : Promise.resolve({ data: [] }),
   ]);
+  const iller = ((ilVeri ?? []) as Il[]).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  const ilAdi = new Map(iller.map((il) => [il.kod, il.ad]));
+  const subeler = ((subeVeri ?? []) as CariSubesi[]).sort(
+    (a, b) => Number(b.aktif) - Number(a.aktif) || a.kod.localeCompare(b.kod, "tr")
+  );
   const fiyatListeleri = (listeVeri ?? []) as Pick<FiyatListesi, "id" | "ad" | "aktif">[];
   const iadeIdleri = new Set((iadeVeri ?? []).map((i) => i.id as string));
   const evrakHareketi = new Map((evrakHareketVeri ?? []).map((h) => [h.id as string, h.evrak_id as string]));
@@ -120,6 +129,48 @@ export default async function CariEkstrePage({ params }: { params: Promise<{ id:
           </summary>
           <CariDuzenleFormu cari={cari} fiyatListeleri={fiyatListeleri} fiyatYetkili={fiyatYetkiliMi(rol)} />
         </details>
+      )}
+
+      {musteri && (
+        <div className="kart" style={{ marginBottom: 16 }}>
+          <div className="kart-bas">
+            <h2>Şubeler / teslim yerleri</h2>
+            <span className="soluk">{subeler.filter((s) => s.aktif).length} açık şube · satışta şube seçimi zorunlu</span>
+          </div>
+          {subeler.length > 0 && (
+            <div className="tablo-kutu">
+              <table className="kart-tablo liste-tablo">
+                <tbody>
+                  {subeler.map((s) =>
+                    duzenlemeYetkisiVarMi(rol) ? (
+                      <SubeSatiri key={s.id} sube={s} iller={iller} />
+                    ) : (
+                      <tr key={s.id} style={s.aktif ? undefined : { opacity: 0.6 }}>
+                        <td className="liste-baslik">
+                          <b>{s.kod}</b>
+                          {!s.aktif && <span className="etk e-kirmizi" style={{ marginLeft: 6 }}>kapalı</span>}
+                        </td>
+                        <td data-label="Adres">{s.adres}</td>
+                        <td data-label="İl">{ilAdi.get(s.il_kodu)}</td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {duzenlemeYetkisiVarMi(rol) && (
+            <details className="form-ac" open={subeler.length === 0}>
+              <summary className="kart-ic">
+                <span className="btn btn-cizgi">+ Yeni şube ekle</span>
+              </summary>
+              <div className="kart-ic" style={{ paddingTop: 0 }}>
+                <YeniSubeFormu cariId={cari.id} iller={iller} />
+              </div>
+            </details>
+          )}
+          {subeler.length === 0 && !duzenlemeYetkisiVarMi(rol) && <p className="bos">Şube yok; satış yapılabilmesi için en az bir şube açılmalı.</p>}
+        </div>
       )}
 
       <div className="izgara g3" style={{ marginBottom: 16 }}>

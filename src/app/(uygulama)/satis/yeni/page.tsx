@@ -6,7 +6,7 @@ import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
 import { maliyetGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
 import { bugunIstanbul } from "@/lib/tarih";
-import type { BirimDonusumu, Depo, FiyatListesi, FiyatListesiKalemi, KasaBankaHesabi, KdvOrani, StokDepoDurumu, StokDurumu, StokKarti } from "@/types/database";
+import type { BirimDonusumu, CariSubesi, Depo, FiyatListesi, FiyatListesiKalemi, KasaBankaHesabi, KdvOrani, StokDepoDurumu, StokDurumu, StokKarti, Il } from "@/types/database";
 
 export default async function YeniSatisPage() {
   const rol = await mevcutRol();
@@ -27,6 +27,8 @@ export default async function YeniSatisPage() {
     { data: donusumVeri },
     { data: depoVeri },
     { data: depoDurumVeri },
+    { data: subeVeri },
+    { data: ilVeri },
   ] = await Promise.all([
     supabase.from("cariler").select("id, unvan, kod, vade_gun, fiyat_listesi_id").eq("tur", "musteri").eq("aktif", true).order("unvan"),
     supabase
@@ -45,7 +47,10 @@ export default async function YeniSatisPage() {
     supabase.from("birim_donusumleri").select("stok_karti_id, birim, katsayi").eq("aktif", true).order("katsayi"),
     supabase.from("depolar").select("*"),
     supabase.from("stok_depo_durumu").select("*"),
+    supabase.from("cari_subeleri").select("*").eq("aktif", true),
+    supabase.from("iller").select("kod, ad"),
   ]);
+  const iller = ((ilVeri ?? []) as Il[]).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const depolar = satisDepolari((depoVeri ?? []) as Depo[]);
   const depoStok = depoMiktarlari((depoDurumVeri ?? []) as StokDepoDurumu[]);
   const durum = new Map(((durumVeri ?? []) as StokDurumu[]).map((d) => [d.stok_karti_id, d]));
@@ -116,6 +121,8 @@ export default async function YeniSatisPage() {
           kdvOranlari={(kdvVeri ?? []) as KdvOrani[]}
           tahsilatHesaplari={(hesapVeri ?? []) as KasaBankaHesabi[]}
           depolar={depolar}
+          subeler={(subeVeri ?? []) as CariSubesi[]}
+          iller={iller}
           hesapAdlari={Object.fromEntries(((planVeri ?? []) as { kod: string; ad: string }[]).map((h) => [h.kod, h.ad]))}
           bugun={bugunIstanbul()}
         />
