@@ -13,6 +13,8 @@
 - **Önerilen:** "Depolar" tanım ekranı (ad + tür: satış/gider deposu) → sonraki depoları kendileri açar; satış ekranına depo seçimi; gider deposuna "tüketim çıkışı → temsil ağırlama gideri" kaydı. Canlı yapı değişikliği → önce yerelde, veri silinmez.
 - **Fatih Bey'e sorulan 3 soru (kullanıcı iletti, cevap bekleniyor):** 1) Yemek deposuna dışarıdan alınan yiyecek-içecek mi, kendi ürünleri mi girecek? 2) Temsil ağırlama hangi gider hesabına (muhasebeci kararı; KDV'si genelde indirilemez — tahmin etme)? 3) Ofis satış parası ayrı kasaya mı, mevcut kasaya mı?
 - **Cevaplar (2 Ara):** 1) kendi ürünlerimiz 2) 770 Genel Yönetim Giderleri 3) Nagihan Hanım: mevcut kasa (ileride değişebilir).
+- **4 Ara Nagihan Hanım cevabı:** 770 01 Temsil ve Ağırlama (misafir) / 770 02 personel — ayrılsın. KDV: belirsiz (dayanağı "maliyet KDV dahil" ama İMECE maliyeti KDV hariç). KKEG: Aynur Hanım'a (muhasebe) soracak. Tüketim kaydı hâlâ girilmiyor.
+- **⏳ BEKLENEN (4 Ara akşam, hatırlat):** Nagihan Hanım → Aynur Hanım cevabı (4 soru: ikramda KDV/matrah, KKEG, personel yemeği 770 02, 770 03 Diğer). Gelince alt hesaplar + KDV satırı tek seferde; sonra kâğıttaki ikramlar girilir.
 - **Yapıldı (yerelde):** migration `20261202100000_satis_ve_gider_depolari.sql` + Depolar/Tüketim ekranları + satışta depo seçimi; PGlite 30/30, build temiz. Ayrıntı MUHASEBE-PLANI.md en üstü. Bekleyen: canlıya alma/commit onayı; sonra yönetim iki depoyu ekrandan açacak; KDV/KKEG sorusu muhasebeciye.
 
 ### 1. Notlar yalnız ilgili kişilere görünsün (12 Kas 2026, kullanıcı)
