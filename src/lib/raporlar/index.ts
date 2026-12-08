@@ -5,13 +5,15 @@ import { fireRaporu } from "./fire";
 import { yaslandirmaRaporu } from "./yaslandirma";
 import { mizanRaporu } from "./mizan";
 import { kdvRaporu } from "./kdv";
+import { giderRaporu } from "./gider";
 
-export type RaporKodu = "satis" | "fire" | "yaslandirma" | "mizan" | "kdv";
+export type RaporKodu = "satis" | "fire" | "yaslandirma" | "mizan" | "kdv" | "gider";
 
 export const RAPORLAR: { kod: RaporKodu; ad: string; aciklama: string; donemli: boolean }[] = [
   { kod: "satis", ad: "Satış ve kârlılık", aciklama: "Ürün ve müşteri bazında ciro, maliyet, kâr", donemli: true },
   { kod: "fire", ad: "Fire ve kaçak", aciklama: "Üretim firesi, parti listesi, sayım farkları", donemli: true },
   { kod: "yaslandirma", ad: "Alacak yaşlandırma", aciklama: "Kim ne kadar borçlu, ne kadar gecikmiş", donemli: false },
+  { kod: "gider", ad: "Gider dökümü", aciklama: "730, 760, 770… gider hesaplarının aylık toplamı ve satır satır dökümü", donemli: true },
   { kod: "mizan", ad: "Mizan", aciklama: "Hesap kodlu borç/alacak/bakiye", donemli: true },
   { kod: "kdv", ad: "KDV özeti", aciklama: "Hesaplanan ve indirilecek KDV", donemli: true },
 ];
@@ -33,5 +35,7 @@ export function raporUret(s: Istemci, kod: RaporKodu, d: Donem, bugun: string, i
       return mizanRaporu(s, d);
     case "kdv":
       return kdvRaporu(s, d);
+    case "gider":
+      return giderRaporu(s, d);
   }
 }
