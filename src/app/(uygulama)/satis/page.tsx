@@ -125,7 +125,7 @@ export default async function SatisPage({ searchParams }: { searchParams: Promis
                         {h ? (
                           <span className="etk e-yesil">{h.tur === "pos" ? `Kartla · ${h.ad}` : h.ad}</span>
                         ) : (
-                          <span className="etk e-amber">Veresiye</span>
+                          <span className="etk e-amber">Vadeli</span>
                         )}
                       </td>
                       <td data-label="Vade" className="num">

@@ -16,6 +16,9 @@ type Kalem = {
   aciklama: string;
   miktar: string;
   birim_fiyat: string;
+  /** true: kullanıcı fişteki KDV dahil satır toplamını girer, birim fiyat ondan hesaplanır */
+  dahil: boolean;
+  dahil_tutar: string;
   kdv: number;
   isk: string;
 };
@@ -28,6 +31,18 @@ function sayiCoz(s: string): number {
 }
 const yuvarla = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * KDV dahil satır toplamından KDV hariç tutar. Veritabanı KDV'yi hariç tutardan yuvarlayarak hesapladığı için
+ * hariç + KDV fişteki toplamı tutacak kuruşu arar; hiçbiri tutmazsa (yuvarlama) en yakını kalır.
+ */
+function dahildenHaric(dahil: number, oran: number): number {
+  const t0 = yuvarla(dahil / (1 + oran / 100));
+  for (const t of [t0, yuvarla(t0 - 0.01), yuvarla(t0 + 0.01)]) {
+    if (yuvarla(t + yuvarla((t * oran) / 100)) === dahil) return t;
+  }
+  return t0;
+}
+
 let sayac = 0;
 const bosKalem = (tip: Kalem["tip"] = "stok"): Kalem => ({
   anahtar: ++sayac,
@@ -37,6 +52,8 @@ const bosKalem = (tip: Kalem["tip"] = "stok"): Kalem => ({
   aciklama: "",
   miktar: "",
   birim_fiyat: "",
+  dahil: false,
+  dahil_tutar: "",
   kdv: 1,
   isk: "",
 });
@@ -104,15 +121,22 @@ export function AlisFormu({
   const hesaplanan = kalemler.map((k) => {
     const kart = k.tip === "stok" ? kartAdla.get(k.stokAdi.toLocaleLowerCase("tr-TR").trim()) : undefined;
     const miktar = sayiCoz(k.miktar);
-    const fiyat = sayiCoz(k.birim_fiyat);
-    const isk = iskontoCoz(k.isk);
+    const dahilTutar = k.dahil ? sayiCoz(k.dahil_tutar) : NaN;
+    // Birim fiyat veritabanında 4 hane; miktar 1 değilse hariç tutar 1 kuruş oynayabilir, ekran aynı formülle gösterir.
+    const fiyat = k.dahil
+      ? Number.isFinite(dahilTutar) && miktar > 0
+        ? Math.round((dahildenHaric(dahilTutar, k.kdv) / miktar) * 10000) / 10000
+        : NaN
+      : sayiCoz(k.birim_fiyat);
+    const isk = k.dahil ? 0 : iskontoCoz(k.isk);
     const gecerli = Number.isFinite(miktar) && Number.isFinite(fiyat);
     const brut = gecerli ? yuvarla(miktar * fiyat) : 0;
     const tutar = gecerli && Number.isFinite(isk) && Number.isFinite(genelOran) ? yuvarla(miktar * fiyat * (1 - isk / 100) * (1 - genelOran / 100)) : brut;
     const iskonto = yuvarla(brut - tutar);
     const kdvTutari = yuvarla((tutar * k.kdv) / 100);
     const hesap = k.tip === "stok" ? kart?.kod : k.hesap_kodu || undefined;
-    return { k, kart, miktar, fiyat, isk, brut, tutar, iskonto, kdvTutari, hesap };
+    const dahilFark = k.dahil && Number.isFinite(dahilTutar) && gecerli ? yuvarla(tutar + kdvTutari - dahilTutar) : 0;
+    return { k, kart, miktar, fiyat, isk, brut, tutar, iskonto, kdvTutari, hesap, dahilFark };
   });
   const iskontoToplam = yuvarla(hesaplanan.reduce((t, h) => t + h.iskonto, 0));
   const ara = yuvarla(hesaplanan.reduce((t, h) => t + h.tutar, 0));
@@ -137,6 +161,9 @@ export function AlisFormu({
     if (!belgeNo.trim()) return setSonuc({ hata: "Fatura numarasını girin." });
     if (genel <= 0) return setSonuc({ hata: "En az bir kalemde miktar ve birim fiyat girin." });
     if (!Number.isFinite(genelOran)) return setSonuc({ hata: "Genel iskonto 0 ile 99 arasında bir yüzde olmalı." });
+    if (genelOran > 0 && kalemler.some((k) => k.dahil)) {
+      return setSonuc({ hata: "KDV dahil girilen kalem varken genel iskonto kullanılamaz; fişteki son tutarı girin, iskontoyu boş bırakın." });
+    }
     const yanlisIsk = hesaplanan.findIndex((h) => !Number.isFinite(h.isk));
     if (yanlisIsk !== -1) return setSonuc({ hata: `${yanlisIsk + 1}. kalemdeki iskonto 0 ile 99 arasında bir yüzde olmalı.` });
     const eksikStok = hesaplanan.findIndex((h) => h.k.tip === "stok" && !h.kart);
@@ -266,9 +293,21 @@ export function AlisFormu({
                   <label>Miktar {h.kart && `(${h.kart.birim})`}</label>
                   <input inputMode="decimal" value={h.k.miktar} onChange={(e) => guncelle(h.k.anahtar, { miktar: e.target.value })} placeholder={h.k.tip === "gider" ? "1" : "0"} />
                 </div>
-                <div className="alan" style={{ flex: "1 1 110px" }}>
-                  <label>Birim fiyat (KDV hariç)</label>
-                  <input inputMode="decimal" value={h.k.birim_fiyat} onChange={(e) => guncelle(h.k.anahtar, { birim_fiyat: e.target.value })} placeholder="0,00" />
+                <div className="alan" style={{ flex: "1 1 150px" }}>
+                  <label>{h.k.dahil ? "Toplam (KDV dahil)" : "Birim fiyat (KDV hariç)"}</label>
+                  {h.k.dahil ? (
+                    <input inputMode="decimal" value={h.k.dahil_tutar} onChange={(e) => guncelle(h.k.anahtar, { dahil_tutar: e.target.value })} placeholder="Fişteki tutar" />
+                  ) : (
+                    <input inputMode="decimal" value={h.k.birim_fiyat} onChange={(e) => guncelle(h.k.anahtar, { birim_fiyat: e.target.value })} placeholder="0,00" />
+                  )}
+                  <div className="secim" style={{ marginTop: 6 }}>
+                    <button type="button" className={!h.k.dahil ? "aktif" : undefined} style={{ minHeight: 28, padding: "2px 10px", fontSize: 12.5 }} onClick={() => guncelle(h.k.anahtar, { dahil: false })}>
+                      KDV hariç
+                    </button>
+                    <button type="button" className={h.k.dahil ? "aktif" : undefined} style={{ minHeight: 28, padding: "2px 10px", fontSize: 12.5 }} onClick={() => guncelle(h.k.anahtar, { dahil: true })}>
+                      KDV dahil
+                    </button>
+                  </div>
                 </div>
                 <div className="alan" style={{ flex: "0 1 90px" }}>
                   <label>KDV</label>
@@ -280,6 +319,7 @@ export function AlisFormu({
                     ))}
                   </select>
                 </div>
+                {!h.k.dahil && (
                 <div className="alan mobil-ek" style={{ flex: "0 1 90px" }}>
                   <label>İskonto %</label>
                   <input
@@ -290,8 +330,9 @@ export function AlisFormu({
                     style={!Number.isFinite(h.isk) ? { borderColor: "var(--amber)" } : undefined}
                   />
                 </div>
+                )}
                 <div className="alan" style={{ flex: "1 1 110px", alignItems: "flex-end", justifyContent: "flex-end" }}>
-                  <label>Tutar</label>
+                  <label>Tutar (KDV hariç)</label>
                   <b className="num" style={{ minHeight: 42, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-end" }}>
                     {tl(h.tutar)}
                     {h.iskonto > 0 && (
@@ -299,9 +340,19 @@ export function AlisFormu({
                         {tl(h.brut)} − {tl(h.iskonto)}
                       </span>
                     )}
+                    {h.tutar > 0 && (
+                      <span className="soluk" style={{ fontSize: 12, fontWeight: 600 }}>
+                        KDV {tl(h.kdvTutari)} · dahil {tl(yuvarla(h.tutar + h.kdvTutari))}
+                      </span>
+                    )}
                   </b>
                 </div>
               </div>
+              {h.dahilFark !== 0 && (
+                <p className="amber" style={{ margin: "8px 0 0", fontSize: 13 }}>
+                  Yuvarlama yüzünden fişteki tutardan {tl(Math.abs(h.dahilFark))} {h.dahilFark > 0 ? "fazla" : "eksik"} çıkıyor.
+                </p>
+              )}
               {h.k.tip === "stok" && h.k.stokAdi && !h.kart && (
                 <p className="amber" style={{ margin: "8px 0 0", fontSize: 13 }}>
                   Bu adla stok kartı yok. Listeden seçin ya da önce Stok ekranından kart açın.
@@ -329,7 +380,7 @@ export function AlisFormu({
             <label>Ödeme şekli</label>
             <div className="secim">
               <button type="button" className={!odeme ? "aktif" : undefined} onClick={() => setOdeme("")}>
-                Veresiye
+                Vadeli
               </button>
               {odemeHesaplari.map((h) => (
                 <button key={h.id} type="button" className={odeme === h.id ? "aktif" : undefined} onClick={() => setOdeme(h.id)}>

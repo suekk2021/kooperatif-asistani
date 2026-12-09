@@ -149,7 +149,7 @@ export default async function SatisDetayPage({ params }: { params: Promise<{ id:
                 {odemeHesabi.tur === "pos" ? "Kartla" : "Peşin"} · {odemeHesabi.ad} ({kodGoster(odemeHesabi.kod)})
               </span>
             ) : (
-              <span className="etk e-amber">Veresiye</span>
+              <span className="etk e-amber">Vadeli</span>
             )}
             {f.aciklama && <p className="soluk" style={{ margin: "8px 0 0" }}>Not: {f.aciklama}</p>}
           </div>

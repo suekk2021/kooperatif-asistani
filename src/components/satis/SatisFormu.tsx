@@ -453,7 +453,7 @@ export function SatisFormu({
             <label>Ödeme</label>
             <div className="secim">
               <button type="button" className={!odeme ? "aktif" : undefined} onClick={() => setOdeme("")}>
-                Veresiye
+                Vadeli
               </button>
               {tahsilatHesaplari.map((h) => (
                 <button key={h.id} type="button" className={odeme === h.id ? "aktif" : undefined} onClick={() => setOdeme(h.id)}>

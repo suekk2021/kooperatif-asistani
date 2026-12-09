@@ -13,7 +13,7 @@ const T = ({ yol }: { yol: string }) => <span className="yardim-telefon">📱 Te
 const BOLUMLER: Bolum[] = [
   {
     baslik: "Satış yaptım",
-    alt: "Müşteriye ürün verildi (peşin ya da veresiye)",
+    alt: "Müşteriye ürün verildi (peşin ya da vadeli)",
     icerik: (
       <ol>
         <li>
@@ -35,7 +35,7 @@ const BOLUMLER: Bolum[] = [
           Birden fazla ürün varsa <B>+ Ürün ekle</B>.
         </li>
         <li>
-          <b>Ödeme</b>: para hemen alındıysa kasayı / bankayı / POS&apos;u seçin; sonra ödeyecekse <B>Veresiye</B> kalsın.
+          <b>Ödeme</b>: para hemen alındıysa kasayı / bankayı / POS&apos;u seçin; sonra ödeyecekse <B>Vadeli</B> kalsın.
         </li>
         <li>
           <B>Kaydet</B>.
@@ -67,7 +67,7 @@ const BOLUMLER: Bolum[] = [
   },
   {
     baslik: "Müşteriden para geldi",
-    alt: "Veresiye satışın parası sonradan ödendi",
+    alt: "Vadeli satışın parası sonradan ödendi",
     icerik: (
       <ol>
         <li>
@@ -100,14 +100,14 @@ const BOLUMLER: Bolum[] = [
           Depoya girmeyen masraflar (elektrik, kira, tamir, demirbaş) için <B>+ Gider ekle</B> → <b>Gider hesabı</b>nı seçin.
         </li>
         <li>
-          <b>Ödeme şekli</b>: hemen ödendiyse hesabı seçin, sonra ödenecekse <B>Veresiye</B>. <B>Kaydet</B>.
+          <b>Ödeme şekli</b>: hemen ödendiyse hesabı seçin, sonra ödenecekse <B>Vadeli</B>. <B>Kaydet</B>.
         </li>
       </ol>
     ),
   },
   {
     baslik: "Tedarikçiye ödeme yaptım",
-    alt: "Veresiye alınan malın parası ödendi",
+    alt: "Vadeli alınan malın parası ödendi",
     icerik: (
       <ol>
         <li>

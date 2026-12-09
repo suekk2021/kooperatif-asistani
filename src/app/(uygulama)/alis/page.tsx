@@ -38,7 +38,7 @@ export default async function AlisPage() {
         <div className="kart-bas">
           <h2>Faturalar</h2>
           <span className="soluk num">
-            {kayitli.length} fatura · veresiye {tl(veresiyeToplam)}
+            {kayitli.length} fatura · vadeli {tl(veresiyeToplam)}
           </span>
         </div>
         {faturalar.length === 0 ? (
@@ -75,7 +75,7 @@ export default async function AlisPage() {
                       {f.odeme_hesap_id ? (
                         <span className="etk e-yesil">{hesapAdi.get(f.odeme_hesap_id)}</span>
                       ) : (
-                        <span className="etk e-amber">Veresiye</span>
+                        <span className="etk e-amber">Vadeli</span>
                       )}
                     </td>
                     <td data-label="Vade" className="num">
