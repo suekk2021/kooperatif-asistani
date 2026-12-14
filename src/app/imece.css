@@ -129,6 +129,11 @@ tr:last-child td{border-bottom:0}
 .e-kirmizi{background:var(--mercan-acik);color:var(--mercan)}.e-amber{background:var(--amber-acik);color:var(--amber)}
 .e-gri{background:#eef0f5;color:var(--soluk)}
 .kirmizi{color:var(--mercan);font-weight:700}.yesil{color:var(--turkuaz);font-weight:700}.amber{color:var(--amber);font-weight:700}
+/* Stok hareketleri: iptal edilen satır ve onun iptal kaydı soluk kalır, geçerli satırlar öne çıkar. Kalan sütunu soldurulmaz. */
+.hareket-iptalli td:not(.liste-baslik):not(.ana-deger){opacity:.45;text-decoration:line-through}
+.hareket-iptal-kaydi td:not(.liste-baslik):not(.ana-deger){opacity:.45}
+.hareket-iptalli .etk,.hareket-iptal-kaydi .etk{opacity:.5}
+.iptal-notu{font-size:12px;margin-top:2px}
 
 .uyari-satir{display:flex;gap:12px;align-items:flex-start;padding:12px 20px;border-bottom:1px solid #eef0f5}
 .uyari-satir:last-child{border-bottom:0}

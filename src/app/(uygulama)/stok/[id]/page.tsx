@@ -58,7 +58,11 @@ export default async function StokKartiPage({ params }: { params: Promise<{ id: 
   const hareketler = (hareketVeri ?? []) as Hareket[];
   const durum = durumVeri as StokDurumu | null;
   const miktar = Number(durum?.miktar ?? 0);
-  const asilTur = new Map(hareketler.map((h) => [h.id, h.kaynak_tur]));
+  const hareketHaritasi = new Map(hareketler.map((h) => [h.id, h]));
+  // İptal edilen asıl hareket → iptal kaydının tarihi
+  const iptalTarihi = new Map(
+    hareketler.filter((h) => h.iptal_edilen_hareket).map((h) => [h.iptal_edilen_hareket!, h.tarih]),
+  );
   const depolar = gorevliDepolar((depoVeri ?? []) as Depo[]);
   const depoAdi = new Map(((depoVeri ?? []) as Depo[]).map((d) => [d.id, d.ad.replace(/ depo$/, "")]));
   const depoMiktari = depolar
@@ -184,15 +188,23 @@ export default async function StokKartiPage({ params }: { params: Promise<{ id: 
               </thead>
               <tbody>
                 {gosterim.map(({ h, kalan }) => {
-                  const turu = h.kaynak_tur === "iptal" && h.iptal_edilen_hareket ? asilTur.get(h.iptal_edilen_hareket) : h.kaynak_tur;
+                  const asil = h.iptal_edilen_hareket ? hareketHaritasi.get(h.iptal_edilen_hareket) : undefined;
+                  const turu = h.kaynak_tur === "iptal" && asil ? asil.kaynak_tur : h.kaynak_tur;
+                  const iptalEdildi = iptalTarihi.get(h.id);
                   const k = KAYNAK[h.kaynak_tur] ?? { ad: h.kaynak_tur, renk: "e-gri" };
                   const yol = turu && KAYNAK[turu]?.yol && h.kaynak_id ? `${KAYNAK[turu].yol}${h.kaynak_id}` : null;
                   const giris = Number(h.miktar) > 0;
                   return (
-                    <tr key={h.id}>
+                    <tr key={h.id} className={iptalEdildi ? "hareket-iptalli" : asil ? "hareket-iptal-kaydi" : undefined}>
                       <td className="num">{tarihTR(h.tarih)}</td>
                       <td data-label="İşlem" className="liste-baslik">
                         <span className={`etk ${k.renk}`}>{k.ad}</span> {yol && <Link href={yol}>belge ›</Link>}
+                        {iptalEdildi && <div className="iptal-notu kirmizi">İptal edildi · {tarihTR(iptalEdildi)}</div>}
+                        {asil && (
+                          <div className="iptal-notu soluk">
+                            {tarihTR(asil.tarih)} tarihli “{KAYNAK[asil.kaynak_tur]?.ad ?? asil.kaynak_tur}” geri alındı
+                          </div>
+                        )}
                       </td>
                       <td data-label="Depo">{depoAdi.get(h.depo_id)}</td>
                       <td data-label="Lot / SKT">
