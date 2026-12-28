@@ -446,7 +446,16 @@ export type IadeKalemi = {
 // Personel + puantaj (migration 20261114100000). Yalnız maas_gorur() rolleri okur.
 export type PersonelDurumu = "giris_bekliyor" | "calisiyor" | "ayrildi";
 export type UcretTipi = "gunluk" | "saatlik" | "aylik";
-export type GunTuru = "calisti" | "eksik" | "izinli" | "raporlu" | "resmi_tatil" | "hafta_tatili";
+export type GunTuru =
+  | "calisti"
+  | "eksik"
+  | "izinli"
+  | "yillik_izin"
+  | "mazeret_izni"
+  | "ucretsiz_izin"
+  | "raporlu"
+  | "resmi_tatil"
+  | "hafta_tatili";
 
 export type Personel = {
   id: string;
@@ -454,10 +463,28 @@ export type Personel = {
   durum: PersonelDurumu;
   ise_baslama: string | null;
   ayrilis: string | null;
+  deneme_suresi_ay: number | null;
   notlar: string | null;
   olusturan: string | null;
   created_at: string;
 };
+
+export type PersonelIzinHakki = { id: string; personel_id: string; tarih: string; gun: number; aciklama: string };
+
+export type PersonelBilgisi = {
+  personel_id: string;
+  dogum_tarihi: string | null;
+  telefon: string | null;
+  adres: string | null;
+  acil_kisi: string | null;
+  acil_telefon: string | null;
+};
+
+export type PerformansBasligi = "devam" | "kalite" | "duzen" | "uyum" | "uretim";
+export type PersonelDegerlendirmesi = { id: string; personel_id: string; donem: string; notu: string | null } & Record<
+  PerformansBasligi,
+  number | null
+>;
 
 export type PersonelUcreti = {
   id: string;

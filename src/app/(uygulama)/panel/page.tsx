@@ -2,10 +2,12 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { bugunIstanbul } from "@/lib/tarih";
 import { mevcutRol } from "@/lib/rol";
-import { maliyetGorurMu } from "@/lib/roller";
+import { maasGorurMu, maliyetGorurMu } from "@/lib/roller";
+import { denemesiBitenler } from "@/lib/personel";
 import { tl, sayi, tarihTR } from "@/lib/imece";
 import { yuzde } from "@/lib/uretim";
 import { yonetimOzeti } from "@/lib/yonetim-ozeti";
+import type { Personel } from "@/types/database";
 
 function selamlama() {
   const saat = Number(
@@ -35,7 +37,7 @@ export default async function PanelPage() {
   const maliyetGorur = maliyetGorurMu(rol);
 
   const say = (sorgu: PromiseLike<{ count: number | null }>) => sorgu.then((r) => r.count ?? 0);
-  const [profil, musteri, tedarikci, stokKarti, hatirlaticilar, paraHesabi, acilisFisi, ozet] = await Promise.all([
+  const [profil, musteri, tedarikci, stokKarti, hatirlaticilar, paraHesabi, acilisFisi, ozet, personeller] = await Promise.all([
     supabase.from("profiller").select("ad_soyad").eq("id", user?.id ?? "").maybeSingle(),
     say(supabase.from("cariler").select("id", { count: "exact", head: true }).eq("tur", "musteri").eq("aktif", true)),
     say(supabase.from("cariler").select("id", { count: "exact", head: true }).eq("tur", "tedarikci").eq("aktif", true)),
@@ -50,6 +52,7 @@ export default async function PanelPage() {
     say(supabase.from("kasa_banka_hesaplari").select("id", { count: "exact", head: true }).eq("aktif", true).neq("kod", "100.01")),
     say(supabase.from("yevmiye_fisleri").select("id", { count: "exact", head: true }).eq("kaynak_tur", "acilis")),
     yonetimOzeti(supabase, bugun),
+    maasGorurMu(rol) ? supabase.from("personeller").select("id, ad_soyad, durum, ise_baslama, deneme_suresi_ay") : null,
   ]);
 
   const ad = (profil.data?.ad_soyad ?? "").split(" ")[0];
@@ -76,6 +79,15 @@ export default async function PanelPage() {
 
   type Uyari = { anahtar: string; renk: "kirmizi" | "amber"; baslik: string; aciklama: string; yol: string };
   const uyarilar: Uyari[] = [];
+  for (const d of denemesiBitenler((personeller?.data ?? []) as Pick<Personel, "id" | "ad_soyad" | "durum" | "ise_baslama" | "deneme_suresi_ay">[], bugun)) {
+    uyarilar.push({
+      anahtar: `d-${d.kisi.id}`,
+      renk: "amber",
+      baslik: `${d.kisi.ad_soyad}: deneme süresi ${tarihTR(d.bitis)} tarihinde bitiyor`,
+      aciklama: d.kalan === 0 ? "Bugün son gün" : `${d.kalan} gün kaldı`,
+      yol: `/personel/${d.kisi.id}`,
+    });
+  }
   if (parayiGorur) {
     for (const c of gecikenler.slice(0, 4)) {
       uyarilar.push({

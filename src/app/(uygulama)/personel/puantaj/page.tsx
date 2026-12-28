@@ -57,8 +57,9 @@ export default async function PuantajPage({ searchParams }: { searchParams: Prom
         <div>
           <h1>Puantaj · {ayAdi(ay)}</h1>
           <p>
-            Aylık ücretlide her güne çalıştığı saati yazın (tam gün 8, yarım gün 4, 1 saat izinli 7). Eksik gün ve raporlu günde 0
-            yazıp türünü seçin; resmi tatil, hafta tatili ve izinli günde kesinti olmaz. Günlük ücretlide gün sayısı (tam gün 1,
+            Aylık ücretlide her güne çalıştığı saati yazın (tam gün 8, yarım gün 4, 1 saat izinli 7). Eksik gün, izin ve raporlu
+            günde 0 yazıp türünü seçin. Eksik gün, raporlu ve ücretsiz izinde kesinti olur; yıllık izin, mazeret izni ve tatillerde
+            olmaz. Birkaç günlük izni kişinin kartındaki &quot;İzin gir&quot; ile tek seferde yazabilirsiniz. Günlük ücretlide gün sayısı (tam gün 1,
             yarım gün 0,5), saatlik ücretlide saat yazılır.
           </p>
         </div>

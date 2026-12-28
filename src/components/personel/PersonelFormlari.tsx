@@ -6,21 +6,7 @@ import { ekOdemeBitir, ekOdemeEkle, personelEkle, personelGuncelle, ucretEkle } 
 import { FormMesaji } from "@/components/FormMesaji";
 import { DURUM_ADI } from "@/lib/personel";
 import type { Personel, PersonelDurumu } from "@/types/database";
-
-/** Başarılı kayıttan sonra formu baştan kurar, hatada yazılanları korur (React form eylemi formu kendisi sıfırlar). */
-function useKorunanForm(eylem: (fd: FormData) => Promise<FormSonucu>) {
-  const [durum, setDurum] = useState<{ anahtar: number; girdi: Record<string, string> }>({ anahtar: 0, girdi: {} });
-  const [sonuc, action, bekliyor] = useActionState(async (_o: FormSonucu, fd: FormData) => {
-    const yazilan: Record<string, string> = {};
-    fd.forEach((v, k) => {
-      if (typeof v === "string") yazilan[k] = v;
-    });
-    const s = await eylem(fd);
-    setDurum((d) => ({ anahtar: d.anahtar + 1, girdi: s.basarili ? {} : yazilan }));
-    return s;
-  }, {});
-  return { sonuc, action, bekliyor, anahtar: durum.anahtar, girdi: durum.girdi };
-}
+import { useKorunanForm } from "./useKorunanForm";
 
 const DURUMLAR = Object.keys(DURUM_ADI) as PersonelDurumu[];
 
@@ -50,6 +36,10 @@ export function YeniPersonelFormu() {
           <div className="alan">
             <label htmlFor="ise_baslama">İşe başlama</label>
             <input id="ise_baslama" name="ise_baslama" type="date" defaultValue={girdi.ise_baslama ?? ""} />
+          </div>
+          <div className="alan">
+            <label htmlFor="deneme">Deneme süresi (ay)</label>
+            <input id="deneme" name="deneme_suresi_ay" type="number" min={0} max={12} defaultValue={girdi.deneme_suresi_ay ?? "2"} />
           </div>
         </div>
         <div className="form-satir">
@@ -113,6 +103,18 @@ export function PersonelBilgiFormu({ personel }: { personel: Personel }) {
           <label htmlFor="ise_baslama">İşe başlama</label>
           <input id="ise_baslama" name="ise_baslama" type="date" defaultValue={personel.ise_baslama ?? ""} />
         </div>
+        <div className="alan">
+          <label htmlFor="deneme">Deneme süresi (ay)</label>
+          <input
+            id="deneme"
+            name="deneme_suresi_ay"
+            type="number"
+            min={0}
+            max={12}
+            placeholder="belirtilmedi"
+            defaultValue={personel.deneme_suresi_ay ?? ""}
+          />
+        </div>
         {durum === "ayrildi" && (
           <div className="alan">
             <label htmlFor="ayrilis">Ayrılış *</label>
@@ -123,7 +125,7 @@ export function PersonelBilgiFormu({ personel }: { personel: Personel }) {
       <div className="form-satir">
         <div className="alan" style={{ flexBasis: "100%" }}>
           <label htmlFor="notlar">Not</label>
-          <input id="notlar" name="notlar" defaultValue={personel.notlar ?? ""} placeholder="örn. deneme süresi 2 ay" />
+          <input id="notlar" name="notlar" defaultValue={personel.notlar ?? ""} />
         </div>
       </div>
       <div style={{ marginTop: 12 }}>

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { YeniPersonelFormu } from "@/components/personel/PersonelFormlari";
 import { tl, tarihTR } from "@/lib/imece";
-import { DURUM_ADI, MAAS_YETKI_NOTU, UCRET_TIPI_ADI, gecerliUcret } from "@/lib/personel";
+import { DURUM_ADI, MAAS_YETKI_NOTU, UCRET_TIPI_ADI, denemeBitisi, denemesiBitenler, gecerliUcret } from "@/lib/personel";
 import { mevcutRol } from "@/lib/rol";
-import { maasGorurMu } from "@/lib/roller";
+import { maasGorurMu, personelOzelGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
 import { bugunIstanbul } from "@/lib/tarih";
 import type { Personel, PersonelUcreti } from "@/types/database";
@@ -47,12 +47,24 @@ export default async function PersonelPage() {
           <Link href={`/personel/ozet?ay=${ay}`} className="btn btn-cizgi">
             Aylık özet
           </Link>
+          {personelOzelGorurMu(rol) && (
+            <Link href="/personel/performans" className="btn btn-cizgi">
+              Performans
+            </Link>
+          )}
         </div>
       </div>
 
       <p className="not" style={{ marginBottom: 16 }}>
         {MAAS_YETKI_NOTU}
       </p>
+
+      {denemesiBitenler(personeller, bugun).map((d) => (
+        <p key={d.kisi.id} className="not" style={{ marginBottom: 16 }}>
+          <Link href={`/personel/${d.kisi.id}`}>{d.kisi.ad_soyad}</Link>: deneme süresi {tarihTR(d.bitis)} tarihinde bitiyor (
+          {d.kalan === 0 ? "bugün" : `${d.kalan} gün kaldı`}).
+        </p>
+      ))}
 
       <YeniPersonelFormu />
 
@@ -71,6 +83,7 @@ export default async function PersonelPage() {
                   <th>Ad soyad</th>
                   <th>Durum</th>
                   <th>İşe başlama</th>
+                  <th>Deneme bitişi</th>
                   <th className="sag">Güncel ücret</th>
                   <th />
                 </tr>
@@ -88,6 +101,7 @@ export default async function PersonelPage() {
                       </td>
                       <td className={p.durum === "calisiyor" ? "" : "soluk"}>{DURUM_ADI[p.durum]}</td>
                       <td>{tarihTR(p.ise_baslama)}</td>
+                      <td>{tarihTR(denemeBitisi(p))}</td>
                       <td className="sag num">
                         {u ? (
                           `${tl(u.tutar)} · ${UCRET_TIPI_ADI[u.ucret_tipi].toLocaleLowerCase("tr")}`

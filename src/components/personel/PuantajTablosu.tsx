@@ -5,7 +5,7 @@ import type { FormSonucu } from "@/app/actions/cariler";
 import { puantajKaydet, type PuantajSatiri } from "@/app/actions/personel";
 import { FormMesaji } from "@/components/FormMesaji";
 import { tl, trSayi } from "@/lib/imece";
-import { GUN_TURLERI, GUN_TURU_ADI, ayinGunleri, gecerliUcret, gunAdi, pazarMi } from "@/lib/personel";
+import { GUN_TURLERI, GUN_TURU_ADI, KESINTILI_GUNLER, ayinGunleri, gecerliUcret, gunAdi, pazarMi } from "@/lib/personel";
 import type { GunTuru, PersonelEkOdemesi, PersonelUcreti, PuantajGunu } from "@/types/database";
 
 type Hucre = { gun_turu: GunTuru; miktar: string; elle: string; aciklama: string };
@@ -141,7 +141,7 @@ export function PuantajTablosu({
     if (aylik) {
       // Boş gün (satır yok) kesinti üretmez; veritabanıyla aynı.
       const dolu = h.miktar.trim() !== "" || h.gun_turu !== "calisti";
-      const kesilen = dolu && ["calisti", "eksik", "raporlu"].includes(h.gun_turu) ? Math.max(8 - m, 0) : 0;
+      const kesilen = dolu && KESINTILI_GUNLER.includes(h.gun_turu) ? Math.max(8 - m, 0) : 0;
       kesilenGun += kesilen / 8;
       satirTutari[t] = kesilen > 0 ? -Math.round((aylikTutar / 30) * (kesilen / 8) * 100) / 100 : null;
       continue;

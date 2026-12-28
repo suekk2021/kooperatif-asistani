@@ -87,6 +87,11 @@ export function maasGorurMu(rol: KullaniciRolu | null | undefined): boolean {
   return rol === "baskan" || rol === "operasyon" || rol === "on_muhasebe" || rol === "bilgi_islem";
 }
 
+/** Personelin kişisel bilgileri ve performansı (kullanıcı kararı, 28 Ara 2026; veritabanında personel_ozel_gorur() ile aynı). */
+export function personelOzelGorurMu(rol: KullaniciRolu | null | undefined): boolean {
+  return rol === "baskan" || rol === "operasyon" || rol === "on_muhasebe";
+}
+
 /**
  * Ürün maliyeti ve kâr payını gören roller (Fatih Bey, 16 Kas 2026: yönetim + ön muhasebe; muhasebeci ve depo görmez).
  * Yalnız ekranda gizlenir; veritabanı okuma kuralı yok (kullanıcı kararı), arka uçtan okunabilir.

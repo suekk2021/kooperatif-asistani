@@ -106,6 +106,7 @@ export async function GET(request: NextRequest) {
         notlar: [
           "Puantaj kaydından hazırlanmıştır; resmi bordro değildir. Ücret ve kesinti hesabı mali müşavirdedir.",
           "Fazla gün: aynı gün için 1'den fazla yazılan gün (fazla mesai). Saatli personelde toplam saat verilir.",
+          "Eksik gün sayısına ücretsiz izin dahildir; İzinli sayısı yıllık ve mazeret iznini kapsar. Gün gün türü ikinci sayfadadır.",
         ],
         bolumler: [
           {

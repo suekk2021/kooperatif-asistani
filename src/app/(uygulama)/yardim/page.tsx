@@ -409,6 +409,8 @@ const BOLUMLER: Bolum[] = [
           </li>
           <li>
             Aylık raporlarda sağ üstten ayı seçip <B>Göster</B>&apos;e basın. Alacak yaşlandırma her zaman bugünkü durumu gösterir.
+            <b> Üretim</b> raporunda iki tarih, <b>Stok</b> raporunda depoları seçersiniz. Koli sütunu için ürünün stok kartında{" "}
+            <b>Birim dönüşümleri</b> bölümüne koli karşılığı girilmiş olmalı.
           </li>
           <li>
             <B>Excel indir</B> ile raporu dosya olarak alın; her bölüm ayrı sayfa olur. Mali müşavire ya da arşive göndermek için kullanılır.
@@ -592,6 +594,48 @@ const MAAS_BOLUMLERI: Bolum[] = [
           </li>
         </ol>
         <p className="not">Ödeme kalkarsa silmeyin; satırdaki tarih kutusuna bitiş tarihini girip <b>Bitir</b>&apos;e basın.</p>
+      </>
+    ),
+  },
+  {
+    baslik: "İzin yazma ve kalan yıllık izin",
+    alt: "Personel → kişinin adı → İzinler",
+    icerik: (
+      <>
+        <ol>
+          <li>
+            Bir kereye mahsus: <b>Yıllık izin hakkı</b> bölümüne bugün elde kalan izni gün olarak yazın, açıklamaya &quot;Devreden
+            izin&quot; deyin. Sonra her yıl hak kazandıkça yeni satır ekleyin.
+          </li>
+          <li>
+            İzin kullanılınca türünü (yıllık, mazeret, ücretsiz, raporlu), ilk ve son günü seçip <B>İzni yaz</B>. Günler puantaja
+            kendiliğinden işlenir, pazarlar sayılmaz.
+          </li>
+        </ol>
+        <p className="not">
+          Resmi tatili önce puantaja yazın ki izinden düşmesin. Ücretsiz izin ve raporlu gün maaştan kesilir, yıllık ve mazeret izni
+          kesilmez. Yanlış yazılan günü puantajdan düzeltin.
+        </p>
+      </>
+    ),
+  },
+  {
+    baslik: "Deneme süresi, kişisel bilgiler ve performans",
+    alt: "Personel → kişinin adı · Personel → Performans",
+    icerik: (
+      <>
+        <ul>
+          <li>
+            <b>Deneme süresi</b> ay olarak girilir; bitmesine 15 gün kala Ana sayfada ve Personel ekranında uyarı çıkar.
+          </li>
+          <li>
+            <b>Performans</b>: ayda bir her başlığa 1-5 puan verin, isterseniz not yazın, <B>Kaydet</B>. Kişinin işine uymayan başlığı boş
+            bırakın.
+          </li>
+        </ul>
+        <p className="not">
+          Kişisel bilgileri ve performansı yalnız Başkan, Operasyon yöneticisi ve ön muhasebe görür.
+        </p>
       </>
     ),
   },

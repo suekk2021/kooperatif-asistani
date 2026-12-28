@@ -6,7 +6,8 @@ import { bugunIstanbul } from "@/lib/tarih";
 import { tl, sayi, tarihTR } from "@/lib/imece";
 import { yuzde } from "@/lib/uretim";
 import { RAPORLAR, raporKodu, raporUret } from "@/lib/raporlar";
-import { donemCoz, type Hucre, type SutunTuru } from "@/lib/raporlar/tipler";
+import { stokDepolari } from "@/lib/raporlar/stok";
+import { aralikCoz, donemCoz, type Hucre, type SutunTuru } from "@/lib/raporlar/tipler";
 
 function hucreYazisi(v: Hucre, tur: SutunTuru): string {
   if (v === null || v === "") return "";
@@ -18,11 +19,15 @@ function hucreYazisi(v: Hucre, tur: SutunTuru): string {
 
 const SAYISAL: SutunTuru[] = ["tl", "sayi", "yuzde"];
 
-export default async function RaporlarPage({ searchParams }: { searchParams: Promise<{ r?: string; ay?: string; il?: string }> }) {
+export default async function RaporlarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ r?: string; ay?: string; il?: string; bas?: string; son?: string; depo?: string | string[] }>;
+}) {
   const rol = await mevcutRol();
   if (rol === "depo") redirect("/panel");
 
-  const { r, ay, il: ilParam } = await searchParams;
+  const { r, ay, il: ilParam, bas, son, depo } = await searchParams;
   const kod = raporKodu(r);
   const bugun = bugunIstanbul();
   const donem = donemCoz(ay, bugun);
@@ -40,8 +45,17 @@ export default async function RaporlarPage({ searchParams }: { searchParams: Pro
   }
   const il = kod === "satis" && filtreIller.some((x) => x.kod === Number(ilParam)) ? Number(ilParam) : null;
   const ilAdi = il ? filtreIller.find((x) => x.kod === il)?.ad : null;
-  const rapor = await raporUret(supabase, kod, donem, bugun, il);
-  const excelAdresi = `/api/rapor-excel?r=${kod}&ay=${donem.ay}${il ? `&il=${il}` : ""}`;
+  const aralik = aralikCoz(bas, son, bugun);
+  const depolar = kod === "stok" ? await stokDepolari(supabase) : [];
+  const istenen = [depo ?? []].flat().map(Number);
+  const depoIdler = depolar.filter((d) => istenen.includes(d.id)).map((d) => d.id);
+  const rapor = await raporUret(supabase, kod, donem, bugun, { il, aralik, depolar, depoIdler });
+  const excelAdresi =
+    kod === "uretim"
+      ? `/api/rapor-excel?r=uretim&bas=${aralik.bas}&son=${aralik.son}`
+      : kod === "stok"
+        ? `/api/rapor-excel?r=stok${depoIdler.map((d) => `&depo=${d}`).join("")}`
+        : `/api/rapor-excel?r=${kod}&ay=${donem.ay}${il ? `&il=${il}` : ""}`;
 
   return (
     <>
@@ -73,6 +87,17 @@ export default async function RaporlarPage({ searchParams }: { searchParams: Pro
               </button>
             </form>
           )}
+          {kod === "uretim" && (
+            <form method="get" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <input type="hidden" name="r" value="uretim" />
+              <input key={`b${aralik.bas}`} type="date" name="bas" defaultValue={aralik.bas} aria-label="İlk tarih" style={{ minHeight: 38 }} />
+              <span className="soluk">–</span>
+              <input key={`s${aralik.son}`} type="date" name="son" defaultValue={aralik.son} aria-label="Son tarih" style={{ minHeight: 38 }} />
+              <button type="submit" className="btn btn-cizgi">
+                Göster
+              </button>
+            </form>
+          )}
           <a href={excelAdresi} className="btn" download>
             Excel indir
           </a>
@@ -86,6 +111,22 @@ export default async function RaporlarPage({ searchParams }: { searchParams: Pro
           </Link>
         ))}
       </div>
+
+      {kod === "stok" && (
+        <form method="get" className="kart kart-ic" style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
+          <input type="hidden" name="r" value="stok" />
+          <b>Depolar</b>
+          {depolar.map((d) => (
+            <label key={d.id} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <input type="checkbox" name="depo" value={d.id} defaultChecked={depoIdler.length === 0 || depoIdler.includes(d.id)} />
+              {d.ad}
+            </label>
+          ))}
+          <button type="submit" className="btn btn-cizgi">
+            Göster
+          </button>
+        </form>
+      )}
 
       {rapor.bolumler.map((b) => (
         <div className="kart" key={b.baslik} style={{ marginBottom: 16 }}>
