@@ -44,8 +44,7 @@ export default function IlkKurulumPage() {
       </div>
 
       <div className="not" style={{ marginTop: 0, marginBottom: 16 }}>
-        <b>Şu an test dönemindesiniz.</b> Burada girdiğiniz her şey deneme sayılır ve test bitince silinir; rahatça deneyin, bir şeyi bozmanız mümkün
-        değil. Bu rehber yalnızca <b>programı</b> anlatır. Hangi hesabın seçileceği gibi muhasebe kararları sizin ve mali müşavirin kararıdır; program
+        <b>Girdiğiniz kayıtlar gerçektir.</b> Yanlış girerseniz iptal edip doğrusunu yeniden girin. Bu rehber yalnızca <b>programı</b> anlatır. Hangi hesabın seçileceği gibi muhasebe kararları sizin ve mali müşavirin kararıdır; program
         ne seçerseniz onu uygular.
       </div>
 
@@ -56,7 +55,7 @@ export default function IlkKurulumPage() {
         <ul className="kart-ic yardim-liste" style={{ margin: 0 }}>
           <li>
             <b>Mali müşavirden iki bilgi:</b> açılış tarihi ve açılış kaydının karşı hesabı. Bu ikisini Açılış ekranının üstündeki kutuya siz yazarsınız.
-            Gelene kadar beklemeyin: 1–5. adımlar buna bağlı değil, test döneminde 6. adımı geçici bir tarih ve hesapla deneyebilirsiniz.
+            Gelene kadar beklemeyin: 1–5. adımlar buna bağlı değil; 6. adım için bu iki bilgiyi bekleyin.
           </li>
           <li>
             <b>Açılış günü rakamları:</b> kasadaki ve bankadaki para, müşterilerin bize borçları, bizim tedarikçilere borçlarımız, depo sayımı (miktar ve
@@ -209,7 +208,7 @@ export default function IlkKurulumPage() {
           maddeler={[
             <>
               Üstte açılış tarihi ve karşı hesap yazıyorsa hazırsınız. Bunun yerine sarı bir kutu görüyorsanız <b>Açılış tarihi</b> ve <b>Karşı hesap</b> alanlarını doldurup{" "}
-              <B>Ayarı kaydet</B> deyin (mali müşavirin söylediği; test döneminde herhangi biri olabilir). Bu ayar girilmeden tablo doldurulur ama kaydedilemez.
+              <B>Ayarı kaydet</B> deyin (mali müşavirin söylediği). Bu ayar girilmeden tablo doldurulur ama kaydedilemez.
             </>,
             <>
               Üç sekme var: <b>Kasa ve Banka</b>, <b>Cariler</b>, <b>Depo sayımı</b>. Her birini ayrı kaydedin.
