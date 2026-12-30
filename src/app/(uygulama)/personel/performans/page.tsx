@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PerformansTablosu } from "@/components/personel/PerformansTablosu";
+import { sayi } from "@/lib/imece";
+import { kisiToplamlari, uretimKayitlari } from "@/lib/kisi-uretim";
 import { OZEL_YETKI_NOTU, ayKaydir, ayinGunleri } from "@/lib/personel";
 import { ayAdi } from "@/lib/raporlar/tipler";
 import { mevcutRol } from "@/lib/rol";
@@ -21,12 +23,16 @@ export default async function PerformansPage({ searchParams }: { searchParams: P
   const sonGun = ayinGunleri(ay).at(-1)!;
 
   const supabase = await createClient();
-  const [{ data: pv, error: pHata }, { data: dv, error: dHata }] = await Promise.all([
+  const [{ data: pv, error: pHata }, { data: dv, error: dHata }, uretim, { data: kartVeri }] = await Promise.all([
     supabase.from("personeller").select("*").order("ad_soyad"),
     supabase.from("personel_degerlendirmeleri").select("*").eq("donem", `${ay}-01`),
+    uretimKayitlari(supabase, { bas: `${ay}-01`, son: sonGun }),
+    supabase.from("stok_kartlari").select("id, ad").in("tur", ["mamul", "yari_mamul"]),
   ]);
-  const hata = pHata ?? dHata;
+  const hata = pHata?.message ?? dHata?.message ?? uretim.hata;
   const kayit = new Map(((dv ?? []) as PersonelDegerlendirmesi[]).map((d) => [d.personel_id, d]));
+  const urunAdi = new Map(((kartVeri ?? []) as { id: string; ad: string }[]).map((k) => [k.id, k.ad]));
+  const toplamlar = kisiToplamlari(uretim.kayitlar);
   const kisiler = ((pv ?? []) as Personel[])
     .filter(
       (p) =>
@@ -39,6 +45,10 @@ export default async function PerformansPage({ searchParams }: { searchParams: P
       const d = kayit.get(p.id);
       return {
         ad: p.ad_soyad,
+        uretim: toplamlar
+          .filter((t) => t.personel === p.id)
+          .map((t) => `${sayi(t.miktar)} ${t.birim} ${urunAdi.get(t.urun) ?? ""}`)
+          .join(", "),
         satir: {
           personel_id: p.id,
           devam: d?.devam ?? null,
@@ -75,7 +85,7 @@ export default async function PerformansPage({ searchParams }: { searchParams: P
       </p>
       <div className="kart">
         {hata ? (
-          <p className="mesaj hata">Değerlendirmeler okunamadı: {hata.message}</p>
+          <p className="mesaj hata">Değerlendirmeler okunamadı: {hata}</p>
         ) : kisiler.length === 0 ? (
           <p className="bos">Bu ay için çalışan personel yok.</p>
         ) : (

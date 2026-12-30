@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BirikmisOdeme } from "@/components/personel/BirikmisOdeme";
 import { EkOdemeBitirFormu, EkOdemeFormu, PersonelBilgiFormu, UcretEkleFormu } from "@/components/personel/PersonelFormlari";
 import { IzinGirFormu, IzinHakkiFormu, KisiselBilgiFormu } from "@/components/personel/PersonelEkFormlari";
 import { sayi, tl, tarihTR } from "@/lib/imece";
@@ -44,10 +45,17 @@ const TABLO_ADI: Record<string, string> = {
   personel_izin_haklari: "İzin hakkı",
   personel_bilgileri: "Kişisel bilgiler",
   personel_degerlendirmeleri: "Performans",
+  personel_uretim: "Üretim",
 };
 const ISLEM_ADI: Record<string, string> = { INSERT: "eklendi", UPDATE: "değiştirildi", DELETE: "silindi" };
 
-export default async function PersonelKartiPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PersonelKartiPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ ilk?: string; son?: string }>;
+}) {
   const rol = await mevcutRol();
   if (!maasGorurMu(rol)) {
     return (
@@ -57,6 +65,7 @@ export default async function PersonelKartiPage({ params }: { params: Promise<{ 
     );
   }
   const { id } = await params;
+  const { ilk, son } = await searchParams;
   const supabase = await createClient();
   const { data: p } = await supabase.from("personeller").select("*").eq("id", id).maybeSingle();
   if (!p) notFound();
@@ -117,11 +126,15 @@ export default async function PersonelKartiPage({ params }: { params: Promise<{ 
         <div>
           <h1>{personel.ad_soyad}</h1>
           <p>
+            {personel.unvan && `${personel.unvan} · `}
             {guncel ? `Güncel ücret: ${tl(guncel.tutar)} (${UCRET_TIPI_ADI[guncel.ucret_tipi].toLocaleLowerCase("tr")})` : "Ücret girilmedi."}
             {denemeSonu && ` · Deneme süresi ${denemeSonu >= bugun ? "bitişi" : "bitti"}: ${tarihTR(denemeSonu)}`}
           </p>
         </div>
         <div className="ust-araclar">
+          <Link href={`/uretim/kisiler?gorunum=rapor&aralik=ay&kisi=${id}`} className="btn btn-cizgi">
+            Üretimi
+          </Link>
           <Link href="/personel" className="btn btn-cizgi">
             ← Personel
           </Link>
@@ -137,6 +150,8 @@ export default async function PersonelKartiPage({ params }: { params: Promise<{ 
         </div>
         <PersonelBilgiFormu personel={personel} />
       </div>
+
+      <BirikmisOdeme personel={personel} ilk={ilk} son={son} buAy={bugun.slice(0, 7)} />
 
       {okumaHatasi && <p className="mesaj hata">Bazı bilgiler okunamadı, aşağıdaki sayılar eksik olabilir: {okumaHatasi.message}</p>}
 

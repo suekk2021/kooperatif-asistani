@@ -464,10 +464,29 @@ export type Personel = {
   ise_baslama: string | null;
   ayrilis: string | null;
   deneme_suresi_ay: number | null;
+  /** Asıl yeri; desteğe gidince değişmez (günün yeri personel_uretim'de). */
+  yer: UretimYeri | null;
+  unvan: string | null;
   notlar: string | null;
   olusturan: string | null;
   created_at: string;
 };
+
+export type UretimYeri = "merkez" | "sube";
+export type UretimBirimi = "kg" | "adet" | "tepsi";
+
+/** Kişi bazlı üretim (20261230100000_kisi_uretimi.sql). Maaşı, stoğu ve muhasebeyi etkilemez. */
+export type PersonelUretim = {
+  id: string;
+  personel_id: string;
+  tarih: string;
+  yer: UretimYeri;
+  urun_karti_id: string;
+  birim: UretimBirimi;
+  miktar: number;
+  saat: number | null;
+};
+export type UretimHedefi = { id: string; tarih: string; yer: UretimYeri; urun_karti_id: string; birim: UretimBirimi; miktar: number };
 
 export type PersonelIzinHakki = { id: string; personel_id: string; tarih: string; gun: number; aciklama: string };
 

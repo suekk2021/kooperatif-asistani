@@ -270,6 +270,40 @@ const BOLUMLER: Bolum[] = [
     ),
   },
   {
+    baslik: "Kim ne kadar üretti? (kişi üretimi)",
+    alt: "Operasyon → Kişi Üretimi",
+    ara: "personel günlük üretim verim performans hedef şef şube merkez haftalık aylık",
+    git: [{ yol: "/uretim/kisiler", ad: "Kişi Üretimi" }],
+    icerik: (
+      <>
+        <ol>
+          <li>
+            Menüden <B>Kişi Üretimi</B>&apos;ne girin. Üstten <b>günü</b> ve <b>Merkez / Şube</b>yi seçin.
+          </li>
+          <li>
+            Kişinin adına dokunun. Yaptığı <b>ürünü</b>, <b>miktarı</b> (kg, adet ya da tepsi) ve <b>kaç saatte</b> yaptığını yazın. Saati bilmiyorsanız boş
+            bırakın.
+          </li>
+          <li>
+            Aynı gün başka ürün de yaptıysa <B>+ Başka ürün de yaptı</B> deyin, sonra <B>Kaydet</B>.
+          </li>
+          <li>
+            Başka yerden desteğe gelen varsa sayfanın altındaki listeden seçin; o gün çalıştığı yere yazılır.
+          </li>
+          <li>
+            <b>Hedef ve sonuç</b> sekmesinde <b>günlük hedef</b> yazın; isterseniz aynı hedefi cumartesiye ya da ay sonuna
+            kadar tek seferde yazdırın. Eksik personel olan günü seçip düşürün. Haftalık ve aylık hedef günlerin toplamıdır; program tutup tutmadığını gösterir. <b>Rapor</b> sekmesi gün, hafta ya da
+            ay olarak kim ne kadar yapmış gösterir.
+          </li>
+        </ol>
+        <p className="not">
+          Yalnız takip içindir: maaşı etkilemez, stoğa da eklemez. Stoğa giriş için yine <b>Üretim</b> sayfasını kullanın. Üretim sorumlusu yalnız kendi
+          yerini görür; kimin gireceğini yönetim aynı sayfanın altından seçer.
+        </p>
+      </>
+    ),
+  },
+  {
     baslik: "Müşteri malı geri getirdi / tedarikçiye mal geri verdim",
     alt: "İade",
     ara: "iade faturası bozuk imha satış alış",
@@ -584,7 +618,7 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Yeni personel başladı",
     alt: "Finans → Personel ve Puantaj → Yeni personel",
-    ara: "işçi çalışan işe giriş",
+    ara: "işçi çalışan işe giriş ünvan merkez şube",
     git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <>
@@ -598,6 +632,9 @@ const MAAS_BOLUMLERI: Bolum[] = [
           <li>
             <b>İşe başlama</b> tarihini, <b>Ücret tipi</b>ni (aylık, günlük ya da saatlik; kooperatifte hepsi <b>Aylık</b>) ve <b>Ücret</b>i girin. Yol parası alıyorsa{" "}
             <b>Günlük yol parası</b>nı yazın, almıyorsa boş bırakın.
+          </li>
+          <li>
+            Varsa <b>Ünvan</b>ı yazın, <b>Çalıştığı yer</b>i (Merkez / Şube) seçin; kişi üretim listesinde o yerde çıkar.
           </li>
           <li>
             <B>Personeli ekle</B>.
@@ -718,7 +755,7 @@ const MAAS_BOLUMLERI: Bolum[] = [
           <li>
             Gelmediği güne 0 yazıp <b>Gün türü</b>nü seçin: Eksik gün, İzinli, Raporlu, Resmi tatil, Hafta tatili. Aylık ücretlide{" "}
             <b>Eksik gün</b> ve <b>Raporlu</b> günde kesinti yapılır; <b>İzinli</b>, <b>Resmi tatil</b> ve <b>Hafta tatili</b> günde kesinti
-            yapılmaz. Yıllık izin hakkını program tutmaz, sizin takibinizdedir.
+            yapılmaz.
           </li>
           <li>
             Kolaylık: <B>Doldur</B> düğmesi boş günlere 1 (aylık ücretlide 8 saat) yazar, pazarları hafta tatili yapar. Sonra yalnız farklı günleri düzeltin.
@@ -740,7 +777,7 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Ay sonu: avans, kesinti, ödendi",
     alt: "Personel ve Puantaj → Aylık özet",
-    ara: "maaş hak ediş ödeme",
+    ara: "maaş hak ediş ödeme birikmiş toplu eksik ay",
     git: [{ yol: "/personel/ozet", ad: "Aylık özet" }],
     icerik: (
       <ol>
@@ -753,6 +790,10 @@ const MAAS_BOLUMLERI: Bolum[] = [
         </li>
         <li>
           Ödeme yapılınca aynı yerden <b>Ödendiği tarih</b>i girin.
+        </li>
+        <li>
+          Önceki ayın ücreti ödenmediyse kişinin kartında <b>Birkaç ayı birlikte öde</b> bölümünden ilk ve son ayı seçip <B>Hesapla</B> deyin; ör. 9
+          Kasım&apos;da başlayan kişinin kasım ve aralık ücreti tek toplamda çıkar. Ödeyince her iki ayı da ödendi işaretleyin.
         </li>
       </ol>
     ),
@@ -793,6 +834,7 @@ const SAYFA_KELIMELERI: Record<string, string> = {
   "/panel": "ana sayfa özet",
   "/alis": "fatura gider masraf mal",
   "/uretim": "parti reçete",
+  "/uretim/kisiler": "personel günlük üretim verim performans hedef şube",
   "/satis": "fatura iade",
   "/satis/fiyat-listeleri": "fiyat zam",
   "/stok": "depo ürün malzeme kart",

@@ -122,3 +122,21 @@ export function ayKaydir(ay: string, fark: number): string {
   const d = new Date(Date.UTC(y, a - 1 + fark, 1));
   return d.toISOString().slice(0, 7);
 }
+
+export type BirikenAy = { ay: string; bas: string; bit: string; /** Tam ay çalıştıysa null. */ gun: number | null };
+
+/** Seçilen aylar (en çok 12); işe başlamadan önceki ve ayrıldıktan sonraki aylar atlanır. Gün kuralı maas_ay_ozeti ile aynı (en çok 30). */
+export function birikenAylar(ilk: string, son: string, p: { ise_baslama: string | null; ayrilis: string | null }): BirikenAy[] {
+  const bicim = /^\d{4}-(0[1-9]|1[0-2])$/;
+  if (!bicim.test(ilk) || !bicim.test(son) || ilk > son || ayKaydir(ilk, 11) < son) return [];
+  const aylar: BirikenAy[] = [];
+  for (let ay = ilk; ay <= son; ay = ayKaydir(ay, 1)) {
+    const gunler = ayinGunleri(ay);
+    const [ayBas, aySon] = [gunler[0], gunler[gunler.length - 1]];
+    const bas = p.ise_baslama && p.ise_baslama > ayBas ? p.ise_baslama : ayBas;
+    const bit = p.ayrilis && p.ayrilis < aySon ? p.ayrilis : aySon;
+    if (bas > bit) continue;
+    aylar.push({ ay, bas, bit, gun: bas === ayBas && bit === aySon ? null : Math.min(30, Number(bit.slice(8)) - Number(bas.slice(8)) + 1) });
+  }
+  return aylar;
+}

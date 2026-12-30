@@ -7,7 +7,7 @@ import { FormMesaji } from "@/components/FormMesaji";
 import { PERFORMANS_BASLIKLARI, performansOrtalamasi } from "@/lib/personel";
 import type { PerformansBasligi } from "@/types/database";
 
-export type PerformansKisi = { ad: string; satir: DegerlendirmeSatiri };
+export type PerformansKisi = { ad: string; uretim: string; satir: DegerlendirmeSatiri };
 
 const ayni = (a: DegerlendirmeSatiri, b: DegerlendirmeSatiri) =>
   PERFORMANS_BASLIKLARI.every((x) => a[x.kod] === b[x.kod]) && (a.notu ?? "").trim() === (b.notu ?? "").trim();
@@ -49,7 +49,14 @@ export function PerformansTablosu({ ay, kisiler }: { ay: string; kisiler: Perfor
           <tbody>
             {satirlar.map((s, i) => (
               <tr key={s.personel_id}>
-                <td>{kisiler[i].ad}</td>
+                <td>
+                  {kisiler[i].ad}
+                  {kisiler[i].uretim && (
+                    <small className="soluk" style={{ display: "block" }}>
+                      Bu ay: {kisiler[i].uretim}
+                    </small>
+                  )}
+                </td>
                 {PERFORMANS_BASLIKLARI.map((b) => (
                   <td key={b.kod} data-label={b.ad}>
                     <select

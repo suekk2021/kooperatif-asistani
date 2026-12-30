@@ -25,6 +25,7 @@ export const MENU: { grup: string; ogeler: MenuOgesi[] }[] = [
     ogeler: [
       { yol: "/alis", ad: "Alış", ikon: "alis", kimler: [...KAYIT_GIRENLER, "depo", ...IZLEYENLER] },
       { yol: "/uretim", ad: "Üretim", ikon: "uretim", kimler: [...KAYIT_GIRENLER, "depo"] },
+      { yol: "/uretim/kisiler", ad: "Kişi Üretimi", ikon: "personel", kimler: ["baskan", "operasyon", "on_muhasebe", "bilgi_islem", "depo"] },
       { yol: "/satis", ad: "Satış", ikon: "satis", kimler: [...KAYIT_GIRENLER, ...IZLEYENLER] },
       { yol: "/satis/fiyat-listeleri", ad: "Fiyat Listeleri", ikon: "rapor", kimler: [...KAYIT_GIRENLER, ...IZLEYENLER] },
       { yol: "/stok", ad: "Stok", ikon: "stok", kimler: [...KAYIT_GIRENLER, "depo", ...IZLEYENLER] },
@@ -71,6 +72,7 @@ export function mobilDuzen(rol: KullaniciRolu | null, yazar: boolean): { sekmele
       sekmeler: [ana, { yol: "/uretim", ad: "Üretim", ikon: "uretim" }, "arti", { yol: "/stok", ad: "Stok", ikon: "stok" }, "menu"],
       hizli: [
         { yol: "/uretim", ad: "Üretim başlat", ikon: "uretim", renk: "lacivert" },
+        { yol: "/uretim/kisiler", ad: "Kişi üretimi", ikon: "personel", renk: "yesil" },
         { yol: "/alis/yeni", ad: "Mal girişi", ikon: "alis", renk: "amber" },
         { yol: "/stok/transfer", ad: "Depo transferi", ikon: "virman", renk: "mavi" },
         { yol: "/stok/tuketim", ad: "Tüketim", ikon: "odeme", renk: "mercan" },

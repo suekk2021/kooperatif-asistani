@@ -34,6 +34,18 @@ export function YeniPersonelFormu() {
             </select>
           </div>
           <div className="alan">
+            <label htmlFor="unvan">Ünvan</label>
+            <input id="unvan" name="unvan" placeholder="yoksa boş" autoComplete="off" defaultValue={girdi.unvan ?? ""} />
+          </div>
+          <div className="alan">
+            <label htmlFor="yer">Çalıştığı yer</label>
+            <select id="yer" name="yer" defaultValue={girdi.yer ?? ""}>
+              <option value="">Seçilmedi</option>
+              <option value="merkez">Merkez</option>
+              <option value="sube">Şube</option>
+            </select>
+          </div>
+          <div className="alan">
             <label htmlFor="ise_baslama">İşe başlama</label>
             <input id="ise_baslama" name="ise_baslama" type="date" defaultValue={girdi.ise_baslama ?? ""} />
           </div>
@@ -83,7 +95,7 @@ export function PersonelBilgiFormu({ personel }: { personel: Personel }) {
   );
   return (
     // key: kayıt sonrası React formu sıfırlayınca <select> eski değere dönmesin (bkz. StokKartiDuzenleFormu)
-    <form key={personel.durum} action={action} className="kart-ic">
+    <form key={`${personel.durum}-${personel.yer}`} action={action} className="kart-ic">
       <div className="form-satir">
         <div className="alan" style={{ flexBasis: 240 }}>
           <label htmlFor="ad_soyad">Ad soyad *</label>
@@ -97,6 +109,18 @@ export function PersonelBilgiFormu({ personel }: { personel: Personel }) {
                 {DURUM_ADI[d]}
               </option>
             ))}
+          </select>
+        </div>
+        <div className="alan">
+          <label htmlFor="unvan">Ünvan</label>
+          <input id="unvan" name="unvan" placeholder="yoksa boş" autoComplete="off" defaultValue={personel.unvan ?? ""} />
+        </div>
+        <div className="alan">
+          <label htmlFor="yer">Çalıştığı yer</label>
+          <select id="yer" name="yer" defaultValue={personel.yer ?? ""}>
+            <option value="">Seçilmedi</option>
+            <option value="merkez">Merkez</option>
+            <option value="sube">Şube</option>
           </select>
         </div>
         <div className="alan">

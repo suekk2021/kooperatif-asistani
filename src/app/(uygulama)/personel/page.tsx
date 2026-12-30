@@ -2,6 +2,7 @@ import Link from "next/link";
 import { YeniPersonelFormu } from "@/components/personel/PersonelFormlari";
 import { tl, tarihTR } from "@/lib/imece";
 import { DURUM_ADI, MAAS_YETKI_NOTU, UCRET_TIPI_ADI, denemeBitisi, denemesiBitenler, gecerliUcret } from "@/lib/personel";
+import { YER_ADI } from "@/lib/kisi-uretim";
 import { mevcutRol } from "@/lib/rol";
 import { maasGorurMu, personelOzelGorurMu } from "@/lib/roller";
 import { createClient } from "@/lib/supabase/server";
@@ -47,6 +48,9 @@ export default async function PersonelPage() {
           <Link href={`/personel/ozet?ay=${ay}`} className="btn btn-cizgi">
             Aylık özet
           </Link>
+          <Link href="/uretim/kisiler" className="btn btn-cizgi">
+            Kişi üretimi
+          </Link>
           {personelOzelGorurMu(rol) && (
             <Link href="/personel/performans" className="btn btn-cizgi">
               Performans
@@ -81,6 +85,7 @@ export default async function PersonelPage() {
               <thead>
                 <tr>
                   <th>Ad soyad</th>
+                  <th>Yer</th>
                   <th>Durum</th>
                   <th>İşe başlama</th>
                   <th>Deneme bitişi</th>
@@ -98,7 +103,9 @@ export default async function PersonelPage() {
                     <tr key={p.id}>
                       <td>
                         <Link href={`/personel/${p.id}`}>{p.ad_soyad}</Link>
+                        {p.unvan && <small className="soluk"> · {p.unvan}</small>}
                       </td>
+                      <td>{p.yer ? YER_ADI[p.yer] : <span className="soluk">seçilmedi</span>}</td>
                       <td className={p.durum === "calisiyor" ? "" : "soluk"}>{DURUM_ADI[p.durum]}</td>
                       <td>{tarihTR(p.ise_baslama)}</td>
                       <td>{tarihTR(denemeBitisi(p))}</td>

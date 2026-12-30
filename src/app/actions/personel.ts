@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hataMesaji, metin, ondalik } from "@/lib/imece";
 import { GUN_TURLERI, GUN_TURU_ADI, IZIN_TURLERI, PERFORMANS_BASLIKLARI, gunFarki, pazarMi } from "@/lib/personel";
-import type { GunTuru, PerformansBasligi, PersonelDurumu, UcretTipi } from "@/types/database";
+import type { GunTuru, PerformansBasligi, PersonelDurumu, UcretTipi, UretimYeri } from "@/types/database";
 import type { FormSonucu } from "./cariler";
 
 // Yetkiyi veritabanı uygular (maas_gorur); buradaki kontroller yalnız anlaşılır hata mesajı içindir.
@@ -23,6 +23,11 @@ function denemeSuresi(formData: FormData): number | null | undefined {
   if (ham === null) return null;
   const n = Number(ham);
   return Number.isInteger(n) && n >= 0 && n <= 12 ? n : undefined;
+}
+/** Merkez/şube; seçilmediyse null. */
+function yer(formData: FormData): UretimYeri | null {
+  const y = metin(formData, "yer");
+  return y === "merkez" || y === "sube" ? y : null;
 }
 const DENEME_HATASI = "Deneme süresi 0 ile 12 ay arasında tam sayı olmalı.";
 
@@ -46,7 +51,7 @@ export async function personelEkle(formData: FormData): Promise<FormSonucu & { i
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("personeller")
-    .insert({ ad_soyad: ad, durum, ise_baslama: baslama, deneme_suresi_ay: deneme })
+    .insert({ ad_soyad: ad, durum, ise_baslama: baslama, deneme_suresi_ay: deneme, yer: yer(formData), unvan: metin(formData, "unvan") })
     .select("id")
     .single();
   if (error || !data) return { hata: hataMesaji(error ?? { message: "Kaydedilemedi." }, "Bu personel zaten var.") };
@@ -88,6 +93,8 @@ export async function personelGuncelle(id: string, formData: FormData): Promise<
       ise_baslama: baslama,
       ayrilis: durum === "ayrildi" ? ayrilis : null,
       deneme_suresi_ay: deneme,
+      yer: yer(formData),
+      unvan: metin(formData, "unvan"),
       notlar: metin(formData, "notlar"),
     })
     .eq("id", id);
