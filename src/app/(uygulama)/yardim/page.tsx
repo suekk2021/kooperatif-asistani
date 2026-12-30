@@ -616,6 +616,31 @@ const YONETICI_BOLUMLERI: Bolum[] = [
 // Yalnız maaş yetkilisi görür (Başkan, Operasyon yöneticisi, ön muhasebe, bilgi işlem) — veritabanındaki maas_gorur() ile aynı.
 const MAAS_BOLUMLERI: Bolum[] = [
   {
+    baslik: "Hesap Dökümü: banka ve kasa tablosu",
+    alt: "Finans → Hesap Dökümü",
+    ara: "banka kasa ekstre gelen giden bakiye tablo",
+    git: [{ yol: "/hesap-dokumu", ad: "Hesap Dökümü" }],
+    icerik: (
+      <>
+        <ol>
+          <li>
+            Menüden <B>Hesap Dökümü</B>&apos;ne girin, üstten <b>Banka</b> ya da <b>Kasa</b>yı seçin.
+          </li>
+          <li>
+            Tarihi, açıklamayı ve tutarı yazın: giren para <b>Gelen</b>, çıkan para <b>Giden</b> kutusuna. <B>Satırı ekle</B>; bakiyeyi program hesaplar.
+          </li>
+          <li>
+            Yanlış satırda <b>Düzelt</b>&apos;e basın; oradan silebilirsiniz de. Açıklamada arayabilir, tarih seçebilir, <b>Excel indir</b>ebilirsiniz.
+          </li>
+        </ol>
+        <p className="not">
+          Bu tablo yalnız bilgi içindir: muhasebeye ve raporlara işlenmez, <b>Kasa ve Banka</b> sayfasındaki bakiyeleri değiştirmez. Tahsilat ve ödemeleri
+          yine oradan girin.
+        </p>
+      </>
+    ),
+  },
+  {
     baslik: "Yeni personel başladı",
     alt: "Finans → Personel ve Puantaj → Yeni personel",
     ara: "işçi çalışan işe giriş ünvan merkez şube",
@@ -839,6 +864,7 @@ const SAYFA_KELIMELERI: Record<string, string> = {
   "/satis/fiyat-listeleri": "fiyat zam",
   "/stok": "depo ürün malzeme kart",
   "/kasa": "para tahsilat ödeme virman pos gelir gider",
+  "/hesap-dokumu": "banka kasa ekstre gelen giden bakiye tablo",
   "/cariler": "müşteri tedarikçi firma ekstre borç alacak",
   "/cek-senet": "evrak",
   "/personel": "maaş ücret izin çalışan",

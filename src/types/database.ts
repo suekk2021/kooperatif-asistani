@@ -472,6 +472,10 @@ export type Personel = {
   created_at: string;
 };
 
+/** Bilgi amaçlı banka/kasa tablosu (20261230120000_hesap_dokumu.sql); muhasebeye bağlı değil. */
+export type DokumHesabi = "banka" | "kasa";
+export type DokumSatiri = { id: string; hesap: DokumHesabi; tarih: string; aciklama: string; gelen: number; giden: number };
+
 export type UretimYeri = "merkez" | "sube";
 export type UretimBirimi = "kg" | "adet" | "tepsi";
 

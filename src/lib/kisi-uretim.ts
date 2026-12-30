@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { tumSatirlar } from "@/lib/supabase/tum-satirlar";
 import type { PersonelUretim, UretimBirimi, UretimHedefi, UretimYeri } from "@/types/database";
 
 export const YER_ADI: Record<UretimYeri, string> = { merkez: "Merkez", sube: "Şube" };
@@ -106,19 +107,6 @@ export function hedefKarsilastir(
       oncekiHiz: hiz(eski.get(a)),
     };
   });
-}
-
-const SAYFA_BOYU = 1000; // Supabase tek istekte en çok 1000 satır döndürür; ay raporu bunu aşabilir.
-
-type Sayfa = PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>;
-async function tumSatirlar<T>(sayfaGetir: (ilk: number, son: number) => Sayfa): Promise<{ kayitlar: T[]; hata: string | null }> {
-  const kayitlar: T[] = [];
-  for (let i = 0; ; i += SAYFA_BOYU) {
-    const { data, error } = await sayfaGetir(i, i + SAYFA_BOYU - 1);
-    if (error) return { kayitlar, hata: error.message };
-    kayitlar.push(...((data ?? []) as T[]));
-    if ((data ?? []).length < SAYFA_BOYU) return { kayitlar, hata: null };
-  }
 }
 
 export function uretimKayitlari(supabase: SupabaseClient, suzgec: { bas: string; son: string; yer?: UretimYeri; kisi?: string }) {
