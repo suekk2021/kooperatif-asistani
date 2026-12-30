@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { Fragment, isValidElement } from "react";
+import { gorurMu, MENU } from "@/components/iskelet/menu";
+import { KilavuzArama, type KilavuzKonusu, type KilavuzSayfasi } from "@/components/yardim/KilavuzArama";
 import { YazdirDugmesi } from "@/components/YazdirDugmesi";
 import { mevcutRol, yoneticiMi } from "@/lib/rol";
 import { TEKNIK_DESTEK } from "@/lib/imza";
 import { ROLLER, maasGorurMu } from "@/lib/roller";
 
-type Bolum = { baslik: string; alt: string; icerik: React.ReactNode };
+// ara: başlıkta geçmeyen ama aranabilecek kelimeler. git: aramada konunun yanında çıkan sayfa düğmeleri.
+type Bolum = { baslik: string; alt: string; ara: string; git: { yol: string; ad: string }[]; icerik: React.ReactNode };
 
 const B = ({ children }: { children: React.ReactNode }) => <b className="yardim-dugme">{children}</b>;
 
@@ -14,6 +18,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Satış yaptım",
     alt: "Müşteriye ürün verildi (peşin ya da vadeli)",
+    ara: "fatura kesme satış faturası sipariş müşteri ürün teslim peşin vadeli",
+    git: [{ yol: "/satis/yeni", ad: "Yeni satış" }, { yol: "/satis", ad: "Satışlar" }],
     icerik: (
       <ol>
         <li>
@@ -46,6 +52,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Fiyat listesi ve paket/koli tanımı",
     alt: "Satıştan önce bir kez yapılır; fiyat değişince güncellenir",
+    ara: "fiyat zam birim dönüşümü koli paket kdv",
+    git: [{ yol: "/satis/fiyat-listeleri", ad: "Fiyat listeleri" }],
     icerik: (
       <ol>
         <li>
@@ -68,6 +76,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Müşteriden para geldi",
     alt: "Vadeli satışın parası sonradan ödendi",
+    ara: "kasa banka pos tahsilat para girişi gelir alacak havale eft nakit dekont makbuz",
+    git: [{ yol: "/kasa?islem=tahsilat", ad: "Tahsilat gir" }],
     icerik: (
       <ol>
         <li>
@@ -85,6 +95,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Mal / malzeme aldım, fatura geldi",
     alt: "Tedarikçiden alış (un, ambalaj…) ya da gider (elektrik, kira…)",
+    ara: "alış faturası gider masraf elektrik su kira kargo yemek yemekhane bakım onarım hammadde ambalaj etiket fiş",
+    git: [{ yol: "/alis/yeni", ad: "Yeni alış / gider" }, { yol: "/alis", ad: "Alışlar" }],
     icerik: (
       <ol>
         <li>
@@ -108,6 +120,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Tedarikçiye ödeme yaptım",
     alt: "Vadeli alınan malın parası ödendi",
+    ara: "kasa banka para çıkışı ödeme borç havale eft nakit dekont",
+    git: [{ yol: "/kasa?islem=odeme", ad: "Ödeme gir" }],
     icerik: (
       <ol>
         <li>
@@ -122,6 +136,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Hesaplar arası para geçti",
     alt: "POS parası bankaya geçti, kasadan bankaya yatırıldı, kredi kartı borcu ödendi",
+    ara: "kasa banka pos virman para transferi komisyon kredi kartı yatırma çekme",
+    git: [{ yol: "/kasa?islem=virman", ad: "Virman gir" }],
     icerik: (
       <ol>
         <li>
@@ -139,6 +155,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Üretime malzeme verdim",
     alt: "Hammadde deposundan Üretim deposuna transfer",
+    ara: "depo transferi hammadde etiket ambalaj stok",
+    git: [{ yol: "/stok/transfer", ad: "Depo transferi" }],
     icerik: (
       <>
         <p>
@@ -168,6 +186,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Müşteri şubeleri (teslim yerleri)",
     alt: "Migros gibi çok şubeli müşteriler",
+    ara: "şube adres il migros market cari",
+    git: [{ yol: "/cariler", ad: "Cariler" }],
     icerik: (
       <>
         <p>
@@ -189,6 +209,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Ofisten satış, misafire ikram",
     alt: "Satış deposu, gider deposu ve tüketim kaydı",
+    ara: "tüketim temsil ağırlama ofis yemek depo açma numune",
+    git: [{ yol: "/stok/tuketim", ad: "Tüketim" }, { yol: "/stok/depolar", ad: "Depolar" }],
     icerik: (
       <>
         <p>
@@ -212,6 +234,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Üretim yaptık",
     alt: "Bir parti (ör. su böreği) hazırlandı — telefondan da girilebilir",
+    ara: "parti reçete tartım skt son kullanma tarihi raf ömrü fire bozuk",
+    git: [{ yol: "/uretim", ad: "Üretim" }, { yol: "/uretim/receteler", ad: "Reçeteler" }],
     icerik: (
       <ol>
         <li>
@@ -248,6 +272,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Müşteri malı geri getirdi / tedarikçiye mal geri verdim",
     alt: "İade",
+    ara: "iade faturası bozuk imha satış alış",
+    git: [{ yol: "/satis", ad: "Satışlar" }, { yol: "/alis", ad: "Alışlar" }],
     icerik: (
       <ol>
         <li>
@@ -269,6 +295,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Yeni müşteri / tedarikçi, yeni ürün / malzeme",
     alt: "Listede olmayan bir kişi, firma ya da kalem",
+    ara: "cari firma kart açma stok kartı hammadde ambalaj",
+    git: [{ yol: "/cariler", ad: "Cariler" }, { yol: "/stok", ad: "Stok" }],
     icerik: (
       <>
         <p>
@@ -287,6 +315,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Depo sayımı",
     alt: "Ay sonunda ya da şüphe olunca",
+    ara: "stok sayım fark noksan eksik fazla envanter",
+    git: [{ yol: "/stok/sayim", ad: "Sayım yap" }],
     icerik: (
       <ol>
         <li>
@@ -305,6 +335,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Yanlış girdim — iptal",
     alt: "Kayıt silinmez, ters kayıtla iptal edilir",
+    ara: "silme düzeltme hata geri alma sil düzelt",
+    git: [],
     icerik: (
       <>
         <ol>
@@ -323,6 +355,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Telegram'dan",
     alt: "Kooperatifin Telegram botu",
+    ara: "bot mesaj bildirim sesli",
+    git: [],
     icerik: (
       <ul>
         <li>
@@ -348,6 +382,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "İskontolu satış ya da alış",
     alt: "Müşteriye ya da tedarikçiden gelen indirim",
+    ara: "indirim iskonto yüzde",
+    git: [{ yol: "/satis/yeni", ad: "Yeni satış" }, { yol: "/alis/yeni", ad: "Yeni alış" }],
     icerik: (
       <>
         <ol>
@@ -369,6 +405,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Ana Panel'i okumak",
     alt: "Güne başlarken bir bakın",
+    ara: "ana sayfa nakit alacak borç özet uyarı",
+    git: [{ yol: "/panel", ad: "Ana Panel" }],
     icerik: (
       <ul>
         <li>
@@ -400,6 +438,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Raporlar ve Excel'e aktarma",
     alt: "Muhasebe → Raporlar",
+    ara: "rapor mizan kdv kâr gider dökümü üretim raporu stok raporu yaşlandırma indir",
+    git: [{ yol: "/raporlar", ad: "Raporlar" }],
     icerik: (
       <>
         <ol>
@@ -425,6 +465,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Çek / senet",
     alt: "Kooperatif kullanırsa — Finans → Çek / Senet",
+    ara: "evrak portföy ciro tahsil karşılıksız vade",
+    git: [{ yol: "/cek-senet", ad: "Çek / Senet" }],
     icerik: (
       <ol>
         <li>
@@ -448,6 +490,8 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Hatırlatıcılar ve notlar",
     alt: "Genel → Hatırlatıcılar / Notlar",
+    ara: "hatırlatma not bildirim görev",
+    git: [{ yol: "/hatirlaticilar", ad: "Hatırlatıcılar" }, { yol: "/notlar", ad: "Notlar" }],
     icerik: (
       <ul>
         <li>
@@ -467,6 +511,8 @@ const YONETICI_BOLUMLERI: Bolum[] = [
   {
     baslik: "Yeni kişi ekleme ve roller",
     alt: "Ayarlar → Kişiler ve yetkiler",
+    ara: "kullanıcı yetki rol giriş hesabı",
+    git: [{ yol: "/ayarlar", ad: "Ayarlar" }],
     icerik: (
       <>
         <ol>
@@ -499,6 +545,8 @@ const YONETICI_BOLUMLERI: Bolum[] = [
   {
     baslik: "Şifresini unutan biri",
     alt: "Ayarlar → Kişiler ve yetkiler → Şifreyi sıfırla",
+    ara: "parola şifre sıfırlama giriş",
+    git: [{ yol: "/ayarlar", ad: "Ayarlar" }],
     icerik: (
       <>
         <ol>
@@ -520,6 +568,8 @@ const YONETICI_BOLUMLERI: Bolum[] = [
   {
     baslik: "İşlem geçmişi: kim ne yaptı?",
     alt: "Muhasebe → İşlem Geçmişi",
+    ara: "kayıt değişiklik kim girdi denetim",
+    git: [{ yol: "/islem-gecmisi", ad: "İşlem Geçmişi" }],
     icerik: (
       <p>
         Programda kimin, ne zaman, hangi kaydı eklediğini, değiştirdiğini ya da iptal ettiğini gösterir. <b>Kişi</b>, <b>Kayıt türü</b> ve tarih aralığıyla
@@ -534,6 +584,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Yeni personel başladı",
     alt: "Finans → Personel ve Puantaj → Yeni personel",
+    ara: "işçi çalışan işe giriş",
+    git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <>
         <ol>
@@ -560,6 +612,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Ücret değişti (zam, deneme süresi, saatliden günlüğe)",
     alt: "Personel → kişinin adı → Ücret geçmişi",
+    ara: "maaş ücret artışı",
+    git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <>
         <ol>
@@ -579,6 +633,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Yol parası, sigorta parası",
     alt: "Personel → kişinin adı → Ek ödemeler",
+    ara: "maaş ek ödeme yemek prim",
+    git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <>
         <ol>
@@ -600,6 +656,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "İzin yazma ve kalan yıllık izin",
     alt: "Personel → kişinin adı → İzinler",
+    ara: "mazeret raporlu ücretsiz tatil",
+    git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <>
         <ol>
@@ -622,6 +680,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Deneme süresi, kişisel bilgiler ve performans",
     alt: "Personel → kişinin adı · Personel → Performans",
+    ara: "puan değerlendirme telefon adres doğum",
+    git: [{ yol: "/personel/performans", ad: "Performans" }],
     icerik: (
       <>
         <ul>
@@ -642,6 +702,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Puantaj girişi",
     alt: "Personel ve Puantaj → Puantaj gir",
+    ara: "maaş mesai devamsızlık gün saat",
+    git: [{ yol: "/personel/puantaj", ad: "Puantaj gir" }],
     icerik: (
       <>
         <ol>
@@ -678,6 +740,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Ay sonu: avans, kesinti, ödendi",
     alt: "Personel ve Puantaj → Aylık özet",
+    ara: "maaş hak ediş ödeme",
+    git: [{ yol: "/personel/ozet", ad: "Aylık özet" }],
     icerik: (
       <ol>
         <li>
@@ -696,6 +760,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Mali müşavire puantaj özeti",
     alt: "Aylık özet → Mali müşavir puantaj özeti (Excel)",
+    ara: "maaş muhasebeci excel bordro",
+    git: [{ yol: "/personel/ozet", ad: "Aylık özet" }],
     icerik: (
       <>
         <p>
@@ -712,6 +778,8 @@ const MAAS_BOLUMLERI: Bolum[] = [
   {
     baslik: "Personel ayrıldı",
     alt: "Personel → kişinin adı → Kişi bilgisi",
+    ara: "işten çıkış istifa ayrılış",
+    git: [{ yol: "/personel", ad: "Personel" }],
     icerik: (
       <p>
         Kişinin kartında <b>Durum</b>&apos;u <b>Ayrıldı</b> yapın ve <b>Ayrılış</b> tarihini girin. Kişi silinmez; geçmiş ayları ve
@@ -720,6 +788,38 @@ const MAAS_BOLUMLERI: Bolum[] = [
     ),
   },
 ];
+
+const SAYFA_KELIMELERI: Record<string, string> = {
+  "/panel": "ana sayfa özet",
+  "/alis": "fatura gider masraf mal",
+  "/uretim": "parti reçete",
+  "/satis": "fatura iade",
+  "/satis/fiyat-listeleri": "fiyat zam",
+  "/stok": "depo ürün malzeme kart",
+  "/kasa": "para tahsilat ödeme virman pos gelir gider",
+  "/cariler": "müşteri tedarikçi firma ekstre borç alacak",
+  "/cek-senet": "evrak",
+  "/personel": "maaş ücret izin çalışan",
+  "/raporlar": "rapor mizan kdv gider dökümü kâr excel",
+  "/hesap-plani": "muhasebe kodu",
+  "/islem-gecmisi": "kim yaptı",
+};
+
+const EK_SAYFALAR: Omit<KilavuzSayfasi, "metin">[] = [
+  { yol: "/hesap", baslik: "Hesabım", alt: "", ara: "şifre değiştirme parola" },
+  { yol: "/yardim/ilk-kurulum#adim-2", baslik: "Yeni kasa, banka ya da POS hesabı açma", alt: "", ara: "kredi kartı hesap ekleme" },
+  { yol: "/yardim/ilk-kurulum#adim-4", baslik: "Stok kartı açma (resimli)", alt: "", ara: "ürün malzeme tür" },
+  { yol: "/yardim/ilk-kurulum#adim-6", baslik: "Açılış bakiyelerini girme", alt: "", ara: "kasa banka devir ilk bakiye" },
+];
+
+/** Konunun ekranda görünen yazısı (arama içerikte de baksın diye). */
+function duzYazi(dugum: React.ReactNode): string {
+  if (typeof dugum === "string" || typeof dugum === "number") return String(dugum);
+  if (Array.isArray(dugum)) return dugum.map(duzYazi).join("");
+  if (!isValidElement<{ children?: React.ReactNode; yol?: string }>(dugum)) return "";
+  const ic = dugum.props.yol ?? duzYazi(dugum.props.children);
+  return dugum.type === "b" || dugum.type === "i" || dugum.type === Fragment ? ic : ` ${ic} `;
+}
 
 const KURALLAR = [
   "Her alış, satış, tahsilat ve ödeme programa girilsin — girilmeyen işlem raporda yoktur.",
@@ -734,122 +834,143 @@ export default async function YardimPage() {
   const rol = await mevcutRol();
   const yonetici = yoneticiMi(rol);
   const maasYetkili = maasGorurMu(rol);
+
+  const menu = MENU.flatMap((g) => g.ogeler);
+  const acabilir = (yol: string) => {
+    const oge = menu.filter((o) => yol.startsWith(o.yol)).sort((a, b) => b.yol.length - a.yol.length)[0];
+    return !oge || gorurMu(oge, rol);
+  };
+  const konular: KilavuzKonusu[] = [
+    ...BOLUMLER,
+    ...(maasYetkili ? MAAS_BOLUMLERI : []),
+    ...(yonetici ? YONETICI_BOLUMLERI : []),
+  ].map((b) => ({ ...b, git: b.git.filter((g) => acabilir(g.yol)), metin: duzYazi(b.icerik) }));
+  const sayfalar: KilavuzSayfasi[] = [
+    ...menu
+      .filter((o) => o.yol !== "/yardim" && gorurMu(o, rol))
+      .map((o) => ({ yol: o.yol, baslik: o.ad, alt: "", ara: SAYFA_KELIMELERI[o.yol] ?? "", metin: "" })),
+    ...EK_SAYFALAR.map((k) => ({ ...k, metin: "" })),
+  ];
+
   return (
     <div className="yardim">
       <div className="sayfa-bas">
         <div>
           <h1>Kılavuz</h1>
-          <p>Günlük işler adım adım — bir başlığa tıklayın</p>
+          <p>Günlük işler adım adım — arayın ya da bir başlığa tıklayın</p>
         </div>
         <div className="ust-araclar">
           <YazdirDugmesi />
         </div>
       </div>
 
-      <Link href="/yardim/ilk-kurulum" className="kart kart-ic" style={{ display: "block", marginBottom: 16, textDecoration: "none", color: "inherit" }}>
-        <b>İlk kurulum rehberi →</b>
-        <span className="soluk" style={{ display: "block", marginTop: 4, fontSize: 13.5 }}>
-          Programı baştan kuran kişi için görsel, adım adım rehber: hesaplar, kartlar, açılış bakiyeleri.
-        </span>
-      </Link>
+      <KilavuzArama konular={konular} sayfalar={sayfalar}>
+        <Link href="/yardim/ilk-kurulum" className="kart kart-ic" style={{ display: "block", marginBottom: 16, textDecoration: "none", color: "inherit" }}>
+          <b>İlk kurulum rehberi →</b>
+          <span className="soluk" style={{ display: "block", marginTop: 4, fontSize: 13.5 }}>
+            Programı baştan kuran kişi için görsel, adım adım rehber: hesaplar, kartlar, açılış bakiyeleri.
+          </span>
+        </Link>
 
-      <div className="kart" style={{ marginBottom: 16 }}>
-        <div className="kart-bas">
-          <h2>Altın kurallar</h2>
+        <div className="kart" style={{ marginBottom: 16 }}>
+          <div className="kart-bas">
+            <h2>Altın kurallar</h2>
+          </div>
+          <ul className="kart-ic yardim-liste" style={{ margin: 0 }}>
+            {KURALLAR.map((k) => (
+              <li key={k}>{k}</li>
+            ))}
+          </ul>
         </div>
-        <ul className="kart-ic yardim-liste" style={{ margin: 0 }}>
-          {KURALLAR.map((k) => (
-            <li key={k}>{k}</li>
+
+        <div className="kart" style={{ marginBottom: 16 }}>
+          <div className="kart-bas">
+            <h2>Telefondan kullanım</h2>
+          </div>
+          <ul className="kart-ic yardim-liste" style={{ margin: 0 }}>
+            <li>
+              Alttaki çubuk: <b>Ana sayfa</b>, en çok kullanılan bölümler, ortada büyük <B>＋</B> ve <B>Menü</B>.
+            </li>
+            <li>
+              <B>＋</B> yeni kayıt içindir: satış, tahsilat, alış, ödeme, üretim, sayım… Tek dokunuşla ilgili form açılır.
+            </li>
+            <li>
+              <B>Menü</B> tüm bölümleri gösterir; en altta hesabınız ve <b>Çıkış</b> var.
+            </li>
+            <li>
+              <b>Ana ekrana ekleyin</b>, uygulama gibi açılsın: iPhone&apos;da Safari → Paylaş (kare ve ok) → <b>Ana Ekrana Ekle</b>.
+              Android&apos;de Chrome → sağ üstte ⋮ → <b>Ana ekrana ekle</b> (ya da <b>Uygulamayı yükle</b>).
+            </li>
+          </ul>
+        </div>
+
+        <div className="kart">
+          {BOLUMLER.map((b, i) => (
+            <details className="hp" key={b.baslik}>
+              <summary>
+                <span className="grup-no">{i + 1}</span>
+                <span>
+                  {b.baslik}
+                  <br />
+                  <small>{b.alt}</small>
+                </span>
+              </summary>
+              <div className="yardim-icerik">{b.icerik}</div>
+            </details>
           ))}
-        </ul>
-      </div>
-
-      <div className="kart" style={{ marginBottom: 16 }}>
-        <div className="kart-bas">
-          <h2>Telefondan kullanım</h2>
         </div>
-        <ul className="kart-ic yardim-liste" style={{ margin: 0 }}>
-          <li>
-            Alttaki çubuk: <b>Ana sayfa</b>, en çok kullanılan bölümler, ortada büyük <B>＋</B> ve <B>Menü</B>.
-          </li>
-          <li>
-            <B>＋</B> yeni kayıt içindir: satış, tahsilat, alış, ödeme, üretim, sayım… Tek dokunuşla ilgili form açılır.
-          </li>
-          <li>
-            <B>Menü</B> tüm bölümleri gösterir; en altta hesabınız ve <b>Çıkış</b> var.
-          </li>
-          <li>
-            <b>Ana ekrana ekleyin</b>, uygulama gibi açılsın: iPhone&apos;da Safari → Paylaş (kare ve ok) → <b>Ana Ekrana Ekle</b>.
-            Android&apos;de Chrome → sağ üstte ⋮ → <b>Ana ekrana ekle</b> (ya da <b>Uygulamayı yükle</b>).
-          </li>
-        </ul>
-      </div>
 
-      <div className="kart">
-        {BOLUMLER.map((b, i) => (
-          <details className="hp" key={b.baslik}>
-            <summary>
-              <span className="grup-no">{i + 1}</span>
-              <span>
-                {b.baslik}
-                <br />
-                <small>{b.alt}</small>
+        {maasYetkili && (
+          <div className="kart" style={{ marginTop: 16 }}>
+            <div className="kart-bas">
+              <h2>Personel, puantaj ve maaş</h2>
+              <span className="soluk" style={{ fontSize: 13 }}>
+                Bu bölümü yalnızca Başkan, Operasyon yöneticisi, ön muhasebe ve bilgi işlem görür
               </span>
-            </summary>
-            <div className="yardim-icerik">{b.icerik}</div>
-          </details>
-        ))}
-      </div>
-
-      {maasYetkili && (
-        <div className="kart" style={{ marginTop: 16 }}>
-          <div className="kart-bas">
-            <h2>Personel, puantaj ve maaş</h2>
-            <span className="soluk" style={{ fontSize: 13 }}>
-              Bu bölümü yalnızca Başkan, Operasyon yöneticisi, ön muhasebe ve bilgi işlem görür
-            </span>
+            </div>
+            <p className="kart-ic soluk" style={{ fontSize: 13.5, paddingBottom: 0, margin: 0 }}>
+              Program kim kaç gün çalıştı, ne hak etti onu tutar; resmi bordro değildir (sigorta, vergi, net maaş mali müşavirdedir).
+              Ücretler kişisel veridir. Kayıt silinmez, her değişiklik kimin yaptığıyla saklanır ve kişinin kartında görünür.
+            </p>
+            {MAAS_BOLUMLERI.map((b, i) => (
+              <details className="hp" key={b.baslik}>
+                <summary>
+                  <span className="grup-no">{i + 1}</span>
+                  <span>
+                    {b.baslik}
+                    <br />
+                    <small>{b.alt}</small>
+                  </span>
+                </summary>
+                <div className="yardim-icerik">{b.icerik}</div>
+              </details>
+            ))}
           </div>
-          <p className="kart-ic soluk" style={{ fontSize: 13.5, paddingBottom: 0, margin: 0 }}>
-            Program kim kaç gün çalıştı, ne hak etti onu tutar; resmi bordro değildir (sigorta, vergi, net maaş mali müşavirdedir).
-            Ücretler kişisel veridir. Kayıt silinmez, her değişiklik kimin yaptığıyla saklanır ve kişinin kartında görünür.
-          </p>
-          {MAAS_BOLUMLERI.map((b, i) => (
-            <details className="hp" key={b.baslik}>
-              <summary>
-                <span className="grup-no">{i + 1}</span>
-                <span>
-                  {b.baslik}
-                  <br />
-                  <small>{b.alt}</small>
-                </span>
-              </summary>
-              <div className="yardim-icerik">{b.icerik}</div>
-            </details>
-          ))}
-        </div>
-      )}
+        )}
 
-      {yonetici && (
-        <div className="kart" style={{ marginTop: 16 }}>
-          <div className="kart-bas">
-            <h2>Yönetim ve teknik destek için</h2>
-            <span className="soluk" style={{ fontSize: 13 }}>Bu bölümü yalnızca Başkan, Operasyon yöneticisi ve teknik destek görür</span>
+        {yonetici && (
+          <div className="kart" style={{ marginTop: 16 }}>
+            <div className="kart-bas">
+              <h2>Yönetim ve teknik destek için</h2>
+              <span className="soluk" style={{ fontSize: 13 }}>Bu bölümü yalnızca Başkan, Operasyon yöneticisi ve teknik destek görür</span>
+            </div>
+            {YONETICI_BOLUMLERI.map((b, i) => (
+              <details className="hp" key={b.baslik}>
+                <summary>
+                  <span className="grup-no">{i + 1}</span>
+                  <span>
+                    {b.baslik}
+                    <br />
+                    <small>{b.alt}</small>
+                  </span>
+                </summary>
+                <div className="yardim-icerik">{b.icerik}</div>
+              </details>
+            ))}
           </div>
-          {YONETICI_BOLUMLERI.map((b, i) => (
-            <details className="hp" key={b.baslik}>
-              <summary>
-                <span className="grup-no">{i + 1}</span>
-                <span>
-                  {b.baslik}
-                  <br />
-                  <small>{b.alt}</small>
-                </span>
-              </summary>
-              <div className="yardim-icerik">{b.icerik}</div>
-            </details>
-          ))}
-        </div>
-      )}
+        )}
+
+      </KilavuzArama>
 
       <p className="soluk" style={{ fontSize: 13, marginTop: 16 }}>
         Raporlar (Muhasebe → Raporlar) her an bakılabilir ve Excel olarak indirilebilir. Takıldığınız yeri not alın; kılavuza
