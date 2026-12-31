@@ -69,6 +69,7 @@ export function islemOzeti(islem: string, eski: Json, yeni: Json): Ozet {
   if (yeni?.durum === "iptal" && eski?.durum !== "iptal") {
     return { fiil: "iptal etti", ayrinti: yeni.iptal_nedeni ? [`Neden: ${String(yeni.iptal_nedeni)}`] : [] };
   }
+  if (yeni?.yerine_gecen && !eski?.yerine_gecen) return { fiil: "düzenledi", ayrinti: ["Yeni hali ayrı kayıt olarak yazıldı"] };
   if (yeni?.durum === "tamamlandi" && eski?.durum === "acik") return { fiil: "tamamladı", ayrinti: [] };
   const ayrinti: string[] = [];
   for (const k of Object.keys(yeni ?? {})) {

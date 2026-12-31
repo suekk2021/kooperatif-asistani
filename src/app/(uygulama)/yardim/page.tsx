@@ -95,7 +95,7 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Mal / malzeme aldım, fatura geldi",
     alt: "Tedarikçiden alış (un, ambalaj…) ya da gider (elektrik, kira…)",
-    ara: "alış faturası gider masraf elektrik su kira kargo yemek yemekhane bakım onarım hammadde ambalaj etiket fiş",
+    ara: "alış faturası düzenle düzelt değiştir miktar fiyat gider masraf elektrik su kira kargo yemek yemekhane bakım onarım hammadde ambalaj etiket fiş",
     git: [{ yol: "/alis/yeni", ad: "Yeni alış / gider" }, { yol: "/alis", ad: "Alışlar" }],
     icerik: (
       <ol>
@@ -113,6 +113,9 @@ const BOLUMLER: Bolum[] = [
         </li>
         <li>
           <b>Ödeme şekli</b>: hemen ödendiyse hesabı seçin, sonra ödenecekse <B>Vadeli</B>. <B>Kaydet</B>.
+        </li>
+        <li>
+          Miktarı ya da fiyatı yanlış girdiyseniz faturayı açın → <B>Düzenle</B> → düzeltin → <B>Değişiklikleri kaydet</B>. İptal etmeniz gerekmez.
         </li>
       </ol>
     ),
@@ -373,15 +376,18 @@ const BOLUMLER: Bolum[] = [
     git: [],
     icerik: (
       <>
+        <p>
+          <b>Alış faturasında</b> iptal gerekmez: faturayı açın → <B>Düzenle</B> → düzeltip kaydedin. Diğer kayıtlarda:
+        </p>
         <ol>
-          <li>Yanlış kaydı açın (satış, alış, parti, kasa hareketi…).</li>
+          <li>Yanlış kaydı açın (satış, parti, kasa hareketi…).</li>
           <li>
             <B>İptal et</B> → nedenini yazın → onaylayın. Sonra doğrusunu yeniden girin.
           </li>
         </ol>
         <p className="not">
-          Kendi girdiğiniz kaydı <b>aynı gün</b> iptal edebilirsiniz. Daha eski kayıtlar ve başkasının kayıtları için kooperatif yönetimine (Başkan ya da Operasyon yöneticisi)
-          söyleyin. İadesi olan bir fatura iptal edilemez; önce iade iptal edilir.
+          Kendi girdiğiniz kaydı <b>aynı gün</b> iptal edebilirsiniz; alış düzenlemede de kural aynıdır. Daha eski kayıtlar ve başkasının kayıtları için kooperatif yönetimine (Başkan ya da Operasyon yöneticisi)
+          söyleyin. İadesi olan bir fatura iptal edilemez, düzenlenemez; önce iade iptal edilir.
         </p>
       </>
     ),

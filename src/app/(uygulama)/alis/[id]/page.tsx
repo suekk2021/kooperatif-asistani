@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { IptalFormu } from "@/components/IptalFormu";
 import { KayitIzi } from "@/components/KayitIzi";
 import { FaturaIadeleri } from "@/components/iade/FaturaIadeleri";
-import { oturum, iptalEdebilir, IPTAL_YETKI_NOTU } from "@/lib/yetki";
+import { oturum, iptalEdebilir, islemIzni, IPTAL_YETKI_NOTU } from "@/lib/yetki";
 import { MuhasebeKarsiligi } from "@/components/MuhasebeKarsiligi";
 import { kodGoster, sayi, tarihTR, tl } from "@/lib/imece";
 import { duzenlemeYetkisiVarMi, mevcutRol } from "@/lib/rol";
@@ -17,11 +17,12 @@ export default async function AlisDetayPage({ params }: { params: Promise<{ id: 
   if (!faturaVeri) notFound();
   const f = faturaVeri as AlisFaturasi;
 
-  const [{ data: kalemVeri }, { data: cariVeri }, { data: odemeVeri }, { data: hesapVeri }, rol] = await Promise.all([
+  const [{ data: kalemVeri }, { data: cariVeri }, { data: odemeVeri }, { data: hesapVeri }, { data: oncekiVeri }, rol] = await Promise.all([
     supabase.from("alis_kalemleri").select("*").eq("fatura_id", id).order("sira"),
     supabase.from("cariler").select("*").eq("id", f.cari_id).single(),
     supabase.from("para_hareketleri").select("*").eq("alis_fatura_id", id),
     supabase.from("hesap_plani").select("kod, ad"),
+    supabase.from("alis_faturalari").select("id, genel_toplam").eq("yerine_gecen", id).maybeSingle(),
     mevcutRol(),
   ]);
   const kim = await oturum();
@@ -43,13 +44,15 @@ export default async function AlisDetayPage({ params }: { params: Promise<{ id: 
   const satirlar = (satirVeri ?? []) as YevmiyeSatiri[];
   const odemeHesabi = odemeHesapVeri as KasaBankaHesabi | null;
   const iptal = f.durum === "iptal";
+  const onceki = oncekiVeri as Pick<AlisFaturasi, "id" | "genel_toplam"> | null;
+  const degistirebilir = iptalEdebilir(kim, f) && islemIzni(kim?.rol ?? null, "alis");
 
   return (
     <>
       <div className="sayfa-bas">
         <div>
           <h1>
-            Alış · {f.belge_no} {iptal && <span className="etk e-kirmizi">iptal</span>}
+            Alış · {f.belge_no} {iptal && <span className="etk e-kirmizi">{f.yerine_gecen ? "eski hali" : "iptal"}</span>}
           </h1>
           <p>
             {cari.unvan} <span className="kod">{kodGoster(cari.kod)}</span> · {tarihTR(f.tarih)}
@@ -68,7 +71,12 @@ export default async function AlisDetayPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
-      {iptal && (
+      {f.yerine_gecen && (
+        <p className="not" style={{ marginTop: 0, marginBottom: 16 }}>
+          Bu fatura düzenlendi; burada eski halini görüyorsunuz. Geçerli kayıt: <Link href={`/alis/${f.yerine_gecen}`}>yeni hali ›</Link>
+        </p>
+      )}
+      {iptal && !f.yerine_gecen && (
         <p className="not" style={{ marginTop: 0, marginBottom: 16 }}>
           Bu fatura iptal edildi: <b>{f.iptal_nedeni}</b>. Stok, tedarikçi borcu ve varsa ödeme ters kayıtla geri alındı.
         </p>
@@ -155,8 +163,8 @@ export default async function AlisDetayPage({ params }: { params: Promise<{ id: 
       ))}
       {f.iptal_fis_id && (
         <MuhasebeKarsiligi
-          baslik="İptal (ters kayıt)"
-          etiket="iptal"
+          baslik={f.yerine_gecen ? "Eski halini kapatan ters kayıt" : "İptal (ters kayıt)"}
+          etiket={f.yerine_gecen ? "düzenlendi" : "iptal"}
           satirlar={satirlar.filter((s) => s.fis_id === f.iptal_fis_id)}
           hesapAdlari={hesapAdlari}
         />
@@ -166,14 +174,27 @@ export default async function AlisDetayPage({ params }: { params: Promise<{ id: 
 
       <KayitIzi tablo="alis_faturalari" id={f.id} olusturan={f.olusturan} zaman={f.created_at} />
 
+      {onceki && (
+        <p className="soluk" style={{ fontSize: 13, margin: "4px 2px 0" }}>
+          Bu fatura düzenlendi · önceki toplam {tl(onceki.genel_toplam)} · <Link href={`/alis/${onceki.id}`}>eski halini gör ›</Link>
+        </p>
+      )}
+
       {!iptal && duzenlemeYetkisiVarMi(rol) && (
         <div className="kart kart-ic" style={{ marginTop: 16, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span className="soluk" style={{ maxWidth: 560 }}>
-            {iptalEdebilir(kim, f)
-              ? "Yanlış girildiyse fatura silinmez, iptal edilir: stok, borç ve ödeme ters kayıtla geri alınır. Sonra doğrusu yeniden girilir."
+            {degistirebilir
+              ? "Miktar, fiyat ya da başka bir bilgi yanlışsa Düzenle deyin; stok, borç, ödeme ve muhasebe kaydı yeni haline göre düzelir. Fatura hiç girilmemeliydiyse iptal edin."
               : IPTAL_YETKI_NOTU}
           </span>
-          {iptalEdebilir(kim, f) && <IptalFormu tur="alis" id={f.id} etiket="Faturayı iptal et" />}
+          {degistirebilir && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-start" }}>
+              <Link href={`/alis/${f.id}/duzenle`} className="btn btn-ana" style={{ minHeight: 34, padding: "6px 14px", fontSize: 13 }}>
+                Düzenle
+              </Link>
+              <IptalFormu tur="alis" id={f.id} etiket="Faturayı iptal et" />
+            </div>
+          )}
         </div>
       )}
     </>

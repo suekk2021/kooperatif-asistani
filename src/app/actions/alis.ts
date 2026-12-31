@@ -35,7 +35,8 @@ function yenile() {
   revalidatePath("/hesap-plani");
 }
 
-export async function alisKaydet(girdi: AlisGirdisi): Promise<FormSonucu & { id?: string }> {
+/** duzenlenenId verilirse o faturanın eski hali kapanır, girilen hali onun yerine geçer (alis_duzenle, tek işlem). */
+export async function alisKaydet(girdi: AlisGirdisi, duzenlenenId?: string): Promise<FormSonucu & { id?: string }> {
   if (!girdi.cari_id) return { hata: "Tedarikçi seçilmedi." };
   if (!girdi.belge_no?.trim()) return { hata: "Fatura numarası zorunlu." };
   if (!girdi.kalemler.length) return { hata: "En az bir kalem girin." };
@@ -45,12 +46,14 @@ export async function alisKaydet(girdi: AlisGirdisi): Promise<FormSonucu & { id?
   if (eksik !== -1) return { hata: `${eksik + 1}. satır eksik: malzeme/gider, miktar ve birim fiyat girilmeli.` };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("alis_kaydet", {
-    p: { ...girdi, belge_no: girdi.belge_no.trim(), vade_tarihi: girdi.vade_tarihi || null },
-  });
+  const p = { ...girdi, belge_no: girdi.belge_no.trim(), vade_tarihi: girdi.vade_tarihi || null };
+  const { data, error } = duzenlenenId
+    ? await supabase.rpc("alis_duzenle", { p_id: duzenlenenId, p })
+    : await supabase.rpc("alis_kaydet", { p });
 
   if (error) return { hata: hataMesaji(error, "Bu tedarikçinin aynı numaralı faturası zaten kayıtlı.") };
   yenile();
+  if (duzenlenenId) revalidatePath(`/alis/${duzenlenenId}`);
   return { basarili: "Fatura kaydedildi.", id: data as string };
 }
 

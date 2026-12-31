@@ -244,6 +244,8 @@ export type AlisFaturasi = {
   created_at: string;
   genel_iskonto_orani: number;
   iskonto_toplam: number;
+  /** Düzenlendiyse yeni halinin kimliği (bu satır iptal durumundadır). */
+  yerine_gecen: string | null;
 };
 
 export type AlisKalemi = {

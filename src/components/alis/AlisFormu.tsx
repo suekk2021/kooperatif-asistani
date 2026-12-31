@@ -5,8 +5,8 @@ import { useMemo, useState, useTransition } from "react";
 import { alisKaydet, type AlisKalemGirdisi } from "@/app/actions/alis";
 import type { FormSonucu } from "@/app/actions/cariler";
 import { FormMesaji } from "@/components/FormMesaji";
-import { kodGoster, PARA_HESABI_TURU_ADI, tl, trSayi } from "@/lib/imece";
-import type { Cari, Hesap, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
+import { kodGoster, PARA_HESABI_TURU_ADI, sayiGirdi, tl, trSayi } from "@/lib/imece";
+import type { AlisFaturasi, AlisKalemi, Cari, Hesap, KasaBankaHesabi, KdvOrani, StokKarti } from "@/types/database";
 
 type Kalem = {
   anahtar: number;
@@ -57,6 +57,16 @@ const bosKalem = (tip: Kalem["tip"] = "stok"): Kalem => ({
   kdv: 1,
   isk: "",
 });
+const kayitliKalem = (k: AlisKalemi, stokAdi: string): Kalem => ({
+  ...bosKalem(k.stok_karti_id ? "stok" : "gider"),
+  stokAdi,
+  hesap_kodu: k.hesap_kodu ?? "",
+  aciklama: k.aciklama ?? "",
+  miktar: sayiGirdi(k.miktar),
+  birim_fiyat: sayiGirdi(k.birim_fiyat),
+  kdv: Number(k.kdv_orani),
+  isk: Number(k.iskonto_orani) > 0 ? sayiGirdi(k.iskonto_orani) : "",
+});
 /** Boş = 0; geçersiz ya da 0–99,99 dışı = NaN. */
 function iskontoCoz(s: string): number {
   if (!s.trim()) return 0;
@@ -72,6 +82,7 @@ export function AlisFormu({
   odemeHesaplari,
   hesapAdlari,
   bugun,
+  mevcut,
 }: {
   tedarikciler: Pick<Cari, "id" | "unvan" | "kod" | "vade_gun">[];
   stokKartlari: Pick<StokKarti, "id" | "ad" | "kod" | "birim" | "kdv_orani">[];
@@ -80,17 +91,26 @@ export function AlisFormu({
   odemeHesaplari: KasaBankaHesabi[];
   hesapAdlari: Record<string, string>;
   bugun: string;
+  /** Verilirse form bu kayıtlı faturayı düzenler. */
+  mevcut?: { fatura: AlisFaturasi; kalemler: AlisKalemi[] };
 }) {
   const router = useRouter();
-  const [cariId, setCariId] = useState("");
-  const [belgeNo, setBelgeNo] = useState("");
-  const [tarih, setTarih] = useState(bugun);
-  const [vade, setVade] = useState("");
-  const [aciklama, setAciklama] = useState("");
-  const [odeme, setOdeme] = useState<string>("");
-  const [genelIsk, setGenelIsk] = useState("");
-  const [kalemler, setKalemler] = useState<Kalem[]>([bosKalem()]);
-  const [ayrinti, setAyrinti] = useState(false);
+  const f = mevcut?.fatura;
+  const [cariId, setCariId] = useState(f?.cari_id ?? "");
+  const [belgeNo, setBelgeNo] = useState(f?.belge_no ?? "");
+  const [tarih, setTarih] = useState(f?.tarih ?? bugun);
+  const [vade, setVade] = useState(f?.vade_tarihi ?? "");
+  const [aciklama, setAciklama] = useState(f?.aciklama ?? "");
+  const [odeme, setOdeme] = useState<string>(f?.odeme_hesap_id ?? "");
+  const [genelIsk, setGenelIsk] = useState(Number(f?.genel_iskonto_orani) > 0 ? sayiGirdi(f?.genel_iskonto_orani) : "");
+  const [kalemler, setKalemler] = useState<Kalem[]>(() =>
+    mevcut
+      ? mevcut.kalemler.map((k) => kayitliKalem(k, stokKartlari.find((s) => s.id === k.stok_karti_id)?.ad ?? ""))
+      : [bosKalem()]
+  );
+  const formHali = JSON.stringify([cariId, belgeNo, tarih, vade, aciklama, odeme, genelIsk, kalemler]);
+  const [ilkHal] = useState(formHali);
+  const [ayrinti, setAyrinti] = useState(Boolean(mevcut));
   const [sonuc, setSonuc] = useState<FormSonucu & { id?: string }>({});
   const [bekliyor, baslat] = useTransition();
 
@@ -157,6 +177,7 @@ export function AlisFormu({
 
   function kaydet() {
     // Düğme kapatılmıyor; eksik ne ise söyleniyor (kapalı düğme kullanıcıya "bozuk" gibi görünüyordu).
+    if (mevcut && formHali === ilkHal) return setSonuc({ hata: "Henüz bir şey değiştirmediniz." });
     if (!cariId) return setSonuc({ hata: "Tedarikçi seçin." });
     if (!belgeNo.trim()) return setSonuc({ hata: "Fatura numarasını girin." });
     if (genel <= 0) return setSonuc({ hata: "En az bir kalemde miktar ve birim fiyat girin." });
@@ -189,9 +210,11 @@ export function AlisFormu({
         odeme_hesap_id: odeme || null,
         genel_iskonto_orani: genelOran,
         kalemler: kalemGirdileri,
-      });
+      }, f?.id);
       setSonuc(s);
-      if (s.id) router.push(`/alis/${s.id}`);
+      if (!s.id) return;
+      if (f) router.replace(`/alis/${s.id}`);
+      else router.push(`/alis/${s.id}`);
     });
   }
 
@@ -430,7 +453,7 @@ export function AlisFormu({
           </span>
           <FormMesaji sonuc={sonuc.id ? {} : sonuc} />
           <button type="button" className="btn btn-ana" disabled={bekliyor} onClick={kaydet}>
-            {bekliyor ? "Kaydediliyor…" : "Kaydet"}
+            {bekliyor ? "Kaydediliyor…" : mevcut ? "Değişiklikleri kaydet" : "Kaydet"}
           </button>
         </div>
       </div>

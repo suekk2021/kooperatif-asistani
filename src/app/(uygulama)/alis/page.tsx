@@ -7,7 +7,7 @@ import type { AlisFaturasi, Cari, KasaBankaHesabi } from "@/types/database";
 export default async function AlisPage() {
   const supabase = await createClient();
   const [{ data: faturaVeri }, { data: cariVeri }, { data: hesapVeri }, rol] = await Promise.all([
-    supabase.from("alis_faturalari").select("*").order("tarih", { ascending: false }).order("created_at", { ascending: false }).limit(100),
+    supabase.from("alis_faturalari").select("*").is("yerine_gecen", null).order("tarih", { ascending: false }).order("created_at", { ascending: false }).limit(100),
     supabase.from("cariler").select("id, unvan").eq("tur", "tedarikci"),
     supabase.from("kasa_banka_hesaplari").select("id, ad"),
     mevcutRol(),
