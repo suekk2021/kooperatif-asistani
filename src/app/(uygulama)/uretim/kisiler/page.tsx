@@ -393,7 +393,7 @@ export default async function KisiUretimiPage({
   }
 
   function Rapor() {
-    const gunler = aralik === "hafta" ? Array.from({ length: 7 }, (_, i) => gunEkle(bas, i)) : [];
+    const gunler = aralik === "gun" ? [] : Array.from({ length: aralik === "hafta" ? 7 : Number(son.slice(8)) }, (_, i) => gunEkle(bas, i));
     const satirlar = kisiToplamlari(kayitlar).sort(
       (a, b) =>
         (kisiAdi.get(a.personel) ?? "").localeCompare(kisiAdi.get(b.personel) ?? "", "tr") ||
@@ -426,14 +426,15 @@ export default async function KisiUretimiPage({
           <p className="bos">Bu dönemde kişi üretimi girilmemiş.</p>
         ) : (
           <div className="tablo-kutu">
-            <table className="kart-tablo">
+            <table className={aralik === "ay" ? "kart-tablo ay-gunleri" : "kart-tablo"}>
               <thead>
                 <tr>
                   <th>Kişi</th>
                   <th>Ürün</th>
                   {gunler.map((g) => (
                     <th key={g} className="sag">
-                      {gunAdi(g, "short")} {Number(g.slice(8))}
+                      {gunAdi(g, "short")} {aralik === "ay" && <br />}
+                      {Number(g.slice(8))}
                     </th>
                   ))}
                   <th className="sag">Toplam</th>

@@ -5,7 +5,7 @@ import { mevcutRol } from "@/lib/rol";
 import { bugunIstanbul } from "@/lib/tarih";
 import { tl, sayi, tarihTR } from "@/lib/imece";
 import { yuzde } from "@/lib/uretim";
-import { RAPORLAR, raporKodu, raporUret } from "@/lib/raporlar";
+import { ARALIKLI, RAPORLAR, raporKodu, raporUret } from "@/lib/raporlar";
 import { stokDepolari } from "@/lib/raporlar/stok";
 import { aralikCoz, donemCoz, type Hucre, type SutunTuru } from "@/lib/raporlar/tipler";
 
@@ -51,8 +51,8 @@ export default async function RaporlarPage({
   const depoIdler = depolar.filter((d) => istenen.includes(d.id)).map((d) => d.id);
   const rapor = await raporUret(supabase, kod, donem, bugun, { il, aralik, depolar, depoIdler });
   const excelAdresi =
-    kod === "uretim"
-      ? `/api/rapor-excel?r=uretim&bas=${aralik.bas}&son=${aralik.son}`
+    ARALIKLI.includes(kod)
+      ? `/api/rapor-excel?r=${kod}&bas=${aralik.bas}&son=${aralik.son}`
       : kod === "stok"
         ? `/api/rapor-excel?r=stok${depoIdler.map((d) => `&depo=${d}`).join("")}`
         : `/api/rapor-excel?r=${kod}&ay=${donem.ay}${il ? `&il=${il}` : ""}`;
@@ -87,9 +87,9 @@ export default async function RaporlarPage({
               </button>
             </form>
           )}
-          {kod === "uretim" && (
+          {ARALIKLI.includes(kod) && (
             <form method="get" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <input type="hidden" name="r" value="uretim" />
+              <input type="hidden" name="r" value={kod} />
               <input key={`b${aralik.bas}`} type="date" name="bas" defaultValue={aralik.bas} aria-label="İlk tarih" style={{ minHeight: 38 }} />
               <span className="soluk">–</span>
               <input key={`s${aralik.son}`} type="date" name="son" defaultValue={aralik.son} aria-label="Son tarih" style={{ minHeight: 38 }} />

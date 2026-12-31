@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mevcutRol } from "@/lib/rol";
 import { bugunIstanbul } from "@/lib/tarih";
 import { aralikCoz, donemCoz } from "@/lib/raporlar/tipler";
-import { raporKodu, raporUret } from "@/lib/raporlar";
+import { ARALIKLI, raporKodu, raporUret } from "@/lib/raporlar";
 import { stokDepolari } from "@/lib/raporlar/stok";
 import { raporExcel } from "@/lib/raporlar/excel";
 
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   });
   const dosya = await raporExcel(rapor, "Suluova Üreten Eller Kadın Kooperatifi");
 
-  const donemEki = kod === "uretim" ? `${aralik.bas}_${aralik.son}` : kod === "yaslandirma" || kod === "stok" ? bugun : donem.ay;
+  const donemEki = ARALIKLI.includes(kod) ? `${aralik.bas}_${aralik.son}` : kod === "yaslandirma" || kod === "stok" ? bugun : donem.ay;
   const dosyaAdi = `IMECE-${kod}-${donemEki}${il ? `-il${il}` : ""}.xlsx`;
   return new Response(new Uint8Array(dosya), {
     headers: {

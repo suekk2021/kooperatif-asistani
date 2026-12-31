@@ -536,3 +536,13 @@ details.form-ac[open]>summary{display:none}
 @media (max-width:1000px){.dokun{min-height:40px;min-width:44px;padding:0 6px;font-size:13.5px!important}}
 /* Katman dışı (Tailwind sınıflarını da ezer): 16px altı yazı iPhone'da alana dokununca sayfayı yakınlaştırır. */
 @media (max-width:640px){input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px!important}}
+/* Kişi üretimi aylık raporu: 31 gün sütunu yana kayar, kişi ve ürün solda sabit kalır. */
+@media (min-width:641px){
+  .ay-gunleri{border-collapse:separate;border-spacing:0}
+  .ay-gunleri th,.ay-gunleri td{padding-left:8px;padding-right:8px}
+  .ay-gunleri td.num{white-space:nowrap}
+  .ay-gunleri th:nth-child(-n+2),.ay-gunleri td:nth-child(-n+2){position:sticky;z-index:1;box-sizing:border-box;width:150px;min-width:150px;max-width:150px;overflow-wrap:anywhere}
+  .ay-gunleri td:nth-child(-n+2){background:var(--kart)}
+  .ay-gunleri th:first-child,.ay-gunleri td:first-child{left:0}
+  .ay-gunleri th:nth-child(2),.ay-gunleri td:nth-child(2){left:150px;border-right:1px solid var(--cizgi)}
+}

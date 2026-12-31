@@ -293,7 +293,7 @@ const BOLUMLER: Bolum[] = [
           <li>
             <b>Hedef ve sonuç</b> sekmesinde <b>günlük hedef</b> yazın; isterseniz aynı hedefi cumartesiye ya da ay sonuna
             kadar tek seferde yazdırın. Eksik personel olan günü seçip düşürün. Haftalık ve aylık hedef günlerin toplamıdır; program tutup tutmadığını gösterir. <b>Rapor</b> sekmesi gün, hafta ya da
-            ay olarak kim ne kadar yapmış gösterir; hafta ve ayda <b>günlük ortalama</b> da çıkar (toplam ÷ kayıt girilen gün sayısı).
+            ay olarak kim ne kadar yapmış gösterir; hafta ve ayda <b>her günün miktarı</b> ve <b>günlük ortalama</b> da çıkar (toplam ÷ kayıt girilen gün sayısı).
           </li>
         </ol>
         <p className="not">
@@ -472,7 +472,7 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Raporlar ve Excel'e aktarma",
     alt: "Muhasebe → Raporlar",
-    ara: "rapor mizan kdv kâr gider dökümü üretim raporu stok raporu yaşlandırma indir",
+    ara: "rapor mizan kdv kâr gider dökümü alış raporu dönem içi alışlar malzeme üretim raporu stok raporu yaşlandırma indir",
     git: [{ yol: "/raporlar", ad: "Raporlar" }],
     icerik: (
       <>
@@ -483,7 +483,7 @@ const BOLUMLER: Bolum[] = [
           </li>
           <li>
             Aylık raporlarda sağ üstten ayı seçip <B>Göster</B>&apos;e basın. Alacak yaşlandırma her zaman bugünkü durumu gösterir.
-            <b> Üretim</b> raporunda iki tarih, <b>Stok</b> raporunda depoları seçersiniz. Koli sütunu için ürünün stok kartında{" "}
+            <b> Üretim</b> ve <b>Alış</b> raporlarında iki tarih, <b>Stok</b> raporunda depoları seçersiniz. Koli sütunu için ürünün stok kartında{" "}
             <b>Birim dönüşümleri</b> bölümüne koli karşılığı girilmiş olmalı.
           </li>
           <li>
@@ -868,7 +868,7 @@ const SAYFA_KELIMELERI: Record<string, string> = {
   "/cariler": "müşteri tedarikçi firma ekstre borç alacak",
   "/cek-senet": "evrak",
   "/personel": "maaş ücret izin çalışan",
-  "/raporlar": "rapor mizan kdv gider dökümü kâr excel",
+  "/raporlar": "rapor alış mizan kdv gider dökümü kâr excel",
   "/hesap-plani": "muhasebe kodu",
   "/islem-gecmisi": "kim yaptı",
 };
