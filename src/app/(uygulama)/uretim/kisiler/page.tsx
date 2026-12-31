@@ -437,6 +437,7 @@ export default async function KisiUretimiPage({
                     </th>
                   ))}
                   <th className="sag">Toplam</th>
+                  {aralik !== "gun" && <th className="sag">Günlük ortalama</th>}
                   <th className="sag">Saat</th>
                   <th className="sag">Saatte</th>
                 </tr>
@@ -465,6 +466,12 @@ export default async function KisiUretimiPage({
                         {sayi(s.miktar)} {s.birim}
                       </b>
                     </td>
+                    {aralik !== "gun" && (
+                      <td data-label="Günlük ortalama" className="sag num">
+                        {sayi(Math.round((s.miktar / s.gunler.size) * 100) / 100)} {s.birim}
+                        <small className="soluk"> · {s.gunler.size} gün</small>
+                      </td>
+                    )}
                     <td data-label="Saat" className="sag num">
                       {s.saat ? sayi(s.saat) : ""}
                     </td>
@@ -478,6 +485,7 @@ export default async function KisiUretimiPage({
           </div>
         )}
         <p className="soluk" style={{ padding: "0 20px 14px", fontSize: 13 }}>
+          {aralik !== "gun" && "“Günlük ortalama”, toplamın o ürün için kayıt girilen gün sayısına bölünmesidir. "}
           “Saatte” yalnız saati yazılmış işlerden hesaplanır.
         </p>
       </div>

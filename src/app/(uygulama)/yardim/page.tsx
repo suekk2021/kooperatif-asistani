@@ -272,7 +272,7 @@ const BOLUMLER: Bolum[] = [
   {
     baslik: "Kim ne kadar üretti? (kişi üretimi)",
     alt: "Operasyon → Kişi Üretimi",
-    ara: "personel günlük üretim verim performans hedef şef şube merkez haftalık aylık",
+    ara: "personel günlük üretim verim performans ortalama hedef şef şube merkez haftalık aylık",
     git: [{ yol: "/uretim/kisiler", ad: "Kişi Üretimi" }],
     icerik: (
       <>
@@ -293,7 +293,7 @@ const BOLUMLER: Bolum[] = [
           <li>
             <b>Hedef ve sonuç</b> sekmesinde <b>günlük hedef</b> yazın; isterseniz aynı hedefi cumartesiye ya da ay sonuna
             kadar tek seferde yazdırın. Eksik personel olan günü seçip düşürün. Haftalık ve aylık hedef günlerin toplamıdır; program tutup tutmadığını gösterir. <b>Rapor</b> sekmesi gün, hafta ya da
-            ay olarak kim ne kadar yapmış gösterir.
+            ay olarak kim ne kadar yapmış gösterir; hafta ve ayda <b>günlük ortalama</b> da çıkar (toplam ÷ kayıt girilen gün sayısı).
           </li>
         </ol>
         <p className="not">
